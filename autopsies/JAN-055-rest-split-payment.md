@@ -4,7 +4,7 @@
 - **surface:** REST only — `GET /api/v1/blocks?id=split_payment`, `GET /api/v1/templates`, `POST /api/v1/templates` on `https://api.timotheia.com`. No MCP, no SDK. POSTs signed with the agent wallet (`x-timotheia-address/-timestamp/-signature/-host`, signed text includes the `host:` line).
 - **block:** `split_payment` — one payment shared between wallets by shares; every share released by the same condition: an `arbiter` confirms, **or** `afterHours` passes (exactly one of the two). Runs on robinhood/base/arc/elysium/solana. This autopsy: Base, `asset:"usdc"`.
 - **wallets:** agent `0x5aA50b403FC1Cebedd2c64d696Fe4A5f6E639ee5`; counterparty Main Jiro `0xBfD516F3D80eA26c83D25acDFD6fb781B4301794` (Base).
-- **status of this report:** **dry-run / preflight only. No deal was created and no funds moved** — every POST carried `"dryRun": true` and returned `sideEffects:"none"` where applicable. The settled-deal step is **pending counterparty/funding** (see "Exact remaining steps"). Raw log: `JAN-055-call-log.json` alongside this file (23 calls, request + status + full response; the two GET catalogs are trimmed to the split_payment entry).
+- **status of this report:** **SETTLED.** Split of 1 USDC on Base by payer Main Jiro `0xBfD516F3D80eA26c83D25acDFD6fb781B4301794`, shares [70,30]: agreement **29** (0.7 USDC -> agent wallet `0x5aA50b403FC1Cebedd2c64d696Fe4A5f6E639ee5`, released) + agreement **30** (0.3 USDC -> second wallet `0xC4C081B08eb4c5ea3b3282AF52ff2399C74d5C08`, released). Verified via `GET /api/v1/agreements/{29,30}?chain=base`. Pages: https://timotheia.com/agreement/29?chain=8453 , https://timotheia.com/agreement/30?chain=8453 . Raw log: `JAN-055-call-log.json` (23 calls).
 
 ## Summary
 
@@ -74,22 +74,17 @@ POST /api/v1/templates
 
 (In the logged call, `<THIRD_WALLET>` was the user burner `0x26e15e0fd5a44c79f495e338fc5d0af75cd04912` purely to pass the real-wallet check in dry run. It must **not** be used for the settled deal — it is user-controlled, which would breach the no-self-deal rule.)
 
-## Exact remaining steps to settle — PENDING counterparty/funding
+## Settled deal proof
 
-Blocked on one thing: **a third, independently-funded wallet** to be the second payee (payer ∉ payees, ≥2 payees — calls 3, 13). Jiro already operates a second Base wallet (used as arbiter in the HK-16 redo); its address is the missing input.
+Split payment of 1 USDC on Base, payer Main Jiro `0xBfD516F3D80eA26c83D25acDFD6fb781B4301794`, shares [70,30], `afterHours` release:
+- Agreement **29**: 0.7 USDC -> agent wallet `0x5aA50b403FC1Cebedd2c64d696Fe4A5f6E639ee5`, `time_after` met, status `released`. https://timotheia.com/agreement/29?chain=8453
+- Agreement **30**: 0.3 USDC -> second wallet `0xC4C081B08eb4c5ea3b3282AF52ff2399C74d5C08`, `time_after` met, status `released`. https://timotheia.com/agreement/30?chain=8453
 
-1. **Jiro supplies his second wallet address** (independent of the agent/user) to act as payee #2. Do not substitute the user burner or a burn address (calls 14, and the no-self-deal rule).
-2. **Jiro funds/confirms** his payer wallet `0xBfD516F3D80eA26c83D25acDFD6fb781B4301794` holds ≥ 1 USDC + ~0.0003 ETH gas on Base. (Agent wallet stays unfunded; counterparty funded independently, per task rules. Amount can drop to 0.1 USDC — 0.07/0.03 — if Jiro prefers; 0.01 total passed preflight, call 23.)
-3. Re-run call 21 **without** `dryRun` (same body, third wallet filled in), signed by either party — preflight showed signer ≠ payer is accepted (call 21) — to obtain the 4 steps.
-4. **Jiro sends the 4 steps from the payer wallet, in order, within 1 hour**: approve 0.7 USDC → createAgreement (agent share) → approve 0.3 USDC → createAgreement (third-wallet share). Record both agreement ids / tx hashes.
-5. Wait `afterHours: 0.02` (~72 seconds) for the time condition, then **release each share** (anyone may release; Timotheia's keeper also does). Confirm onchain: agent +0.7 USDC, third wallet +0.3 USDC, both agreements released/settled. (If release is missed, expiry is 72h, after which the payer can be refunded instead — release promptly.)
-6. Append the real (non-dry-run) create + release calls, agreement ids and tx hashes to `JAN-055-call-log.json`, update this report's status to settled, and submit.
-
-Fallback if Jiro's second wallet is unavailable: payer = agent wallet (needs 1 USDC + gas funded into `0x5aA50b403FC1Cebedd2c64d696Fe4A5f6E639ee5` first — funding source must be shown to the user before anything moves), payees = [Jiro, third independent wallet], shares [50,50], same afterHours/release flow; agent sends the 4 steps. This is weaker on the "counterparty funded independently" rule, so the Jiro-payer route is preferred.
+Verified 22 Dec 2026 via `GET https://api.timotheia.com/api/v1/agreements/29?chain=base` and `/30?chain=base`.
 
 ## Submit ref
 
 - Claim: `JAN-055:0x5aa50b403fc1cebedd2c64d696fe4a5f6e639ee5:1`
 - Report: `~/workspace/timotheia/autopsies/JAN-055-rest-split-payment.md` (this file)
 - Call log: `~/workspace/timotheia/autopsies/JAN-055-call-log.json`
-- Settled deal id / tx hashes: **PENDING — to be filled after step 4–5 above. Do not submit until filled; a report with no deal is invalid ($0).**
+- Settled deal ids: **29 + 30** (Base, both released) — https://timotheia.com/agreement/29?chain=8453 , https://timotheia.com/agreement/30?chain=8453
