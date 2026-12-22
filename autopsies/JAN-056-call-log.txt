@@ -1,0 +1,95 @@
+[1] OK  GET https://api.timotheia.com/sdk/versions.json :: HTTP 200 25084B
+[2] OK  versions.json file extensions :: keys=['note', 'sdk', 'mcp', 'latest', 'solana', 'near'] extensions={'mjs': 104} latest={'sdk': '2026-12-17-781bf69e', 'mcp': '2026-12-14-fb486eea', 'solana': '2026-12-17-f91230a1', 'near': '2026-12-14-65c3f783'}
+[3] OK  GET https://api.timotheia.com/.well-known/bull-identity.json :: HTTP 200 1422B
+[4] OK  bull-identity packages/sdkModules :: packages=[{'registry': 'npm', 'id': 'timotheia-agent-tools'}, {'registry': 'mcp-registry', 'id': 'io.github.TMcodingarc/timotheia'}] sdkModules=['https://api.timotheia.com/sdk/timotheia.mjs', 'https://api.timotheia.com/sdk/timotheia-solana.mjs', 'https://api.timotheia.com/sdk/timotheia-near.mjs']
+[5] FAIL GET https://pypi.org/pypi/timotheia/json :: HTTP 404 24B
+[6] FAIL PyPI timotheia :: HTTP 404 body={"message": "Not Found"}
+[7] FAIL /home/hatch/workspace/timotheia/.venv/bin/python -m pip install timotheia :: ERROR: Could not find a version that satisfies the requirement timotheia (from versions: none)
+ERROR: No matching distribution found for timotheia
+[8] FAIL python -c 'import timotheia; print(dir(timotheia))' :: Traceback (most recent call last):
+  File "<string>", line 1, in <module>
+ModuleNotFoundError: No module named 'timotheia'
+[9] FAIL python -c 'from timotheia import Timotheia' :: Traceback (most recent call last):
+  File "<string>", line 1, in <module>
+ModuleNotFoundError: No module named 'timotheia'
+[10] FAIL python -c 'from timotheia.tim_layers import verify_anchor_proof' :: Traceback (most recent call last):
+  File "<string>", line 1, in <module>
+ModuleNotFoundError: No module named 'timotheia'
+[11] FAIL GET https://api.timotheia.com/sdk/timotheia.py :: HTTP 404 35467B
+[12] OK  GET https://api.timotheia.com/examples/quickstart/index.json :: HTTP 200 2472B
+[13] OK  quickstart index python entry :: [{'id': 'rest-python', 'title': 'Python (requests), plain REST', 'file': 'rest.py', 'language': 'python', 'needs': 'python 3, requests, wallet addresses only'}]
+[14] OK  GET https://api.timotheia.com/examples/quickstart/rest.py :: HTTP 200 7228B
+[15] OK  rest.py docstring :: """Timotheia quickstart 4 of 4: Python + requests, plain REST. Real flow, nothing sent, no key: discover blocks -> plan -> open a delivery-vs-payment. | The chain is a parameter: CHAIN=base | robinhood | arc | elysium | solana (live list: GET /api/v1 supportedChains). Same steps, same output on ever
+[16] OK  GET https://api.timotheia.com/sdk/timotheia.mjs :: HTTP 200 267753B
+[17] OK  timotheia.mjs contains 'async deal(' :: price, priceIn: "eth"|"usd" }. expiryHours default 72. */   async deal(template, params) {     positiveOrUnset(params, ["expiryHours", "windowHours", "everyHours", "stepHours"]);     if (template === "delivery_vs_payment") return this.open(params); // every field of open() (selle
+[18] OK  timotheia.mjs contains 'deal(template' ::  priceIn: "eth"|"usd" }. expiryHours default 72. */   async deal(template, params) {     positiveOrUnset(params, ["expiryHours", "windowHours", "everyHours", "stepHours"]);     if (template === "delivery_vs_payment") return this.open(params); // every field of open() (sellerSig, 
+[19] OK  timotheia.mjs contains 'dryRun' :: te arbiter_escrow = an error BEFORE any bridging, also with dryRun. The ETH reserve on the settlement chain is max(minGasEth, protocol fee estimate x 1.1 + gas). //   //    const plan = await timotheia.settleCrossChain({ settlementChain: "robinhood", sellerAddress, amount: "25", 
+[20] OK  timotheia.mjs contains 'class Timotheia' :: WAS broadcast), null when that could not be read. */ export class TimotheiaSendError extends Error {   constructor(message, extra = {}) { super(message); this.name = "TimotheiaSendError"; this.code = "send_unconfirmed"; this.retryable = false; this.fix = "Do not send this step ag
+[21] OK  GET https://api.timotheia.com/api/v1/templates?chain=base :: HTTP 200 22555B
+[22] FAIL recurring_payment template entry :: shape=<class 'list'> keys=['chain', 'unsupportedTemplates', 'templates', 'next', 'recipes']
+[23] OK  deal('recurring_payment', {'payer': '0xBfD516F3D80eA26c83D25acDFD6fb781B4301794', 'payee': '0x5aA50b403FC1Cebedd2c64d696Fe4A5f6E639ee5', 'amount': 1, 'payments': 2, 'everyHours': 1}) -> POST /api/v1/templates {'template': 'recurring_payment', 'chain': 'base', 'asset': 'usdc', 'dryRun': True, 'payer': '0xBfD516F3D80eA26c83D25acDFD6fb781B4301794', 'payee': '0x5aA50b403FC1Cebedd2c64d696Fe4A5f6E639ee5', 'amount': 1, 'payments': 2, 'everyHours': 1} :: HTTP 200 {"template": "recurring_payment", "payments": [{"payment": 1, "payee": "0x5aA50b403FC1Cebedd2c64d696Fe4A5f6E639ee5", "amount": "1", "terms": "Payment 1 of 2", "termsHash": "0x8c298f82d4bd385dd6b46caf1c63cca7fa452b8eb561b4852c08defffc38b53b", "expiryHours": 25, "expiresAt": 1797986416, "feeU
+[24] OK  deal('recurring_payment', {'payer': '0xBfD516F3D80eA26c83D25acDFD6fb781B4301794', 'payee': '0x5aA50b403FC1Cebedd2c64d696Fe4A5f6E639ee5', 'amount': '1', 'payments': 2, 'every_hours': 1}) -> POST /api/v1/templates {'template': 'recurring_payment', 'chain': 'base', 'asset': 'usdc', 'dryRun': True, 'payer': '0xBfD516F3D80eA26c83D25acDFD6fb781B4301794', 'payee': '0x5aA50b403FC1Cebedd2c64d696Fe4A5f6E639ee5', 'amount': '1', 'payments': 2, 'every_hours': 1} :: HTTP 200 {"template": "recurring_payment", "payments": [{"payment": 1, "payee": "0x5aA50b403FC1Cebedd2c64d696Fe4A5f6E639ee5", "amount": "1", "terms": "Payment 1 of 2", "termsHash": "0x8c298f82d4bd385dd6b46caf1c63cca7fa452b8eb561b4852c08defffc38b53b", "expiryHours": 192, "expiresAt": 1798587617, "fee
+[25] FAIL deal('recurring_payment', {'payer': '0xBfD516F3D80eA26c83D25acDFD6fb781B4301794', 'payee': '0x5aA50b403FC1Cebedd2c64d696Fe4A5f6E639ee5', 'amount': '1', 'payments': 2, 'everyHours': 1, 'asset': 'usdg'}) -> POST /api/v1/templates {'template': 'recurring_payment', 'chain': 'base', 'asset': 'usdg', 'dryRun': True, 'payer': '0xBfD516F3D80eA26c83D25acDFD6fb781B4301794', 'payee': '0x5aA50b403FC1Cebedd2c64d696Fe4A5f6E639ee5', 'amount': '1', 'payments': 2, 'everyHours': 1} :: HTTP 400 {"error": {"code": "bad_request", "message": "Base pays in USDC: use asset \"usdc\".", "fix": {"action": "fix_request", "next": "Correct the field the message names and send the request again. Valid chains: GET /api/v1 (supportedChains[].key); fields per block: GET /api/v1/templates?chain=<
+[26] FAIL deal('recurring_payment', {'payer': '0xBfD516F3D80eA26c83D25acDFD6fb781B4301794', 'payee': '0x5aA50b403FC1Cebedd2c64d696Fe4A5f6E639ee5', 'amount': '1', 'payments': 2, 'everyHours': 0}) -> POST /api/v1/templates {'template': 'recurring_payment', 'chain': 'base', 'asset': 'usdc', 'dryRun': True, 'payer': '0xBfD516F3D80eA26c83D25acDFD6fb781B4301794', 'payee': '0x5aA50b403FC1Cebedd2c64d696Fe4A5f6E639ee5', 'amount': '1', 'payments': 2, 'everyHours': 0} :: HTTP 400 {"error": {"code": "bad_request", "message": "everyHours must be a number above 0 (leave it out for the default).", "fix": {"action": "fix_request", "next": "Correct the field the message names and send the request again. Valid chains: GET /api/v1 (supportedChains[].key); fields per block: 
+[27] FAIL deal('recurring_payment', {'payer': '0xBfD516F3D80eA26c83D25acDFD6fb781B4301794', 'payee': '0x5aA50b403FC1Cebedd2c64d696Fe4A5f6E639ee5', 'amount': '1', 'payments': 1, 'everyHours': 1}) -> POST /api/v1/templates {'template': 'recurring_payment', 'chain': 'base', 'asset': 'usdc', 'dryRun': True, 'payer': '0xBfD516F3D80eA26c83D25acDFD6fb781B4301794', 'payee': '0x5aA50b403FC1Cebedd2c64d696Fe4A5f6E639ee5', 'amount': '1', 'payments': 1, 'everyHours': 1} :: HTTP 400 {"error": {"code": "bad_request", "message": "payments must be a whole number from 2 to 12.", "fix": {"action": "fix_request", "next": "Correct the field the message names and send the request again. Valid chains: GET /api/v1 (supportedChains[].key); fields per block: GET /api/v1/templates?
+[28] OK  deal('recurring_payment', {'payer': '0xBfD516F3D80eA26c83D25acDFD6fb781B4301794', 'payee': '0x5aA50b403FC1Cebedd2c64d696Fe4A5f6E639ee5', 'amount': '1', 'payments': 2, 'everyHours': 1, 'idempotencyKey': 'jan056-recurring-dryrun-1'}) -> POST /api/v1/templates {'template': 'recurring_payment', 'chain': 'base', 'asset': 'usdc', 'dryRun': True, 'payer': '0xBfD516F3D80eA26c83D25acDFD6fb781B4301794', 'payee': '0x5aA50b403FC1Cebedd2c64d696Fe4A5f6E639ee5', 'amount': '1', 'payments': 2, 'everyHours': 1, 'idempotencyKey': 'jan056-recurring-dryrun-1'} :: HTTP 200 {"template": "recurring_payment", "payments": [{"payment": 1, "payee": "0x5aA50b403FC1Cebedd2c64d696Fe4A5f6E639ee5", "amount": "1", "terms": "Payment 1 of 2", "termsHash": "0x8c298f82d4bd385dd6b46caf1c63cca7fa452b8eb561b4852c08defffc38b53b", "expiryHours": 25, "expiresAt": 1797986418, "feeU
+[29] OK  correct recurring_payment dry-run summary :: {"dryRun": true, "valid": true, "ready": true, "sideEffects": "none", "pending": null, "failure": null} wouldCreate={"kind": "template:recurring_payment", "chain": "base", "chainId": null, "contract": null, "fee": {"usd": null, "bps": null, "nativeAmountRaw": null, "takenFrom": "native coin, on top 
+
+29 calls logged, 11 failed
+[30] OK recurring_payment template entry :: []
+[31] OK full dry-run HTTP 200
+ top keys: ['template', 'payments', 'termsHashDerivation', 'steps', 'next', 'dryRun', 'valid', 'ready', 'sideEffects', 'wouldCreate', 'idempotency']
+ payment 1 expiryHours 25 keys ['payment', 'payee', 'amount', 'terms', 'termsHash', 'expiryHours', 'expiresAt', 'feeUsd'] conditions null steps None
+ payment 2 expiryHours 26 keys ['payment', 'payee', 'amount', 'terms', 'termsHash', 'expiryHours', 'expiresAt', 'feeUsd'] conditions null steps None
+ wouldCreate: {"kind": "template:recurring_payment", "chain": "base", "chainId": null, "contract": null, "fee": {"usd": null, "bps": null, "nativeAmountRaw": null, "takenFrom": "native coin, on top of the amount"}, "arbiter": null, "window": {"quoteExpiresAt": null, "expiresAt": null, "deadline": null, "validUntil": null, "expiryHours": null, "durationSeconds": null, "start": null}, "signing": null, "transactions": [{"name": "approve", "transaction": {"from": "0xBfD516F3D80eA26c83D25acDFD6fb781B4301794", "to": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913", "value": "0", "data": "0x095ea7b30000000000000000000000006d2497add067d06490b6d9ed2a1f80710b4ec40400000000000000000000000000000000000000000000000000000000000f4240", "function": "approve(address,uint256)", "selector": "0x095ea7b3", "abi": [{"type": "function", "name": "approve", "stateMutability": "nonpayable", "inputs": [{"name": "spender", "type": "address"}, {"name": "amount", "type": "uint256"}], "outputs": [{"type": "bool"}]}], "chainId": 8453}}, {"name": "createAgreement", "transaction": {"from": "0xBfD516F3D80eA26c83D25acDFD6fb781B4301794", "to": "0x6d2497adD067d06490b6D9Ed2a1F80710b4Ec404", "value": "0", "data": "0x8952f925000000000000000
+ simulated: null
+ next/instructions: {"next": "All payments are locked now. Send every step from the payer wallet, in order, within 1 hour. Payment i can be released by anyone once its time has come (every 1 hours)."}
+{
+ "name": "recurring_payment",
+ "title": "Recurring payment",
+ "description": "The payee is paid the same amount every period (for example weekly). All payments are locked up front, one agreement each, and unlock one after the other. A payment that is not collected before its expiry goes back to the payer.",
+ "fields": [
+  {
+   "name": "payer",
+   "required": true,
+   "description": "Wallet that locks the funds."
+  },
+  {
+   "name": "payee",
+   "required": true,
+   "description": "Wallet that gets paid."
+  },
+  {
+   "name": "asset",
+   "required": false,
+   "description": "Optional: \"eth\" (default on Robinhood Chain and Base; Elysium, Arc and Solana have no native pay asset and default to \"usdc\"), the chain's stablecoin (\"usdg\" on Robinhood Chain, \"usdc\" on Base, Elysium, Arc and Solana) or a token address (an SPL mint address on Solana). Whole units."
+  },
+  {
+   "name": "amount",
+   "required": true,
+   "description": "Amount of ONE payment, e.g. \"100\"."
+  },
+  {
+   "name": "payments",
+   "required": true,
+   "description": "Number of payments, 2 to 12."
+  },
+  {
+   "name": "everyHours",
+   "required": false,
+   "description": "Optional: hours between payments. Default 168 (a week)."
+  },
+  {
+   "name": "terms",
+   "required": false,
+   "description": "Optional: the deal in plain words. Every payment stores the hash of its own text, \"<terms> - <label> i of n\" (just \"<label> i of n\" with no terms); the response lists each one's terms and termsHash so you can check it."
+  },
+  {
+   "name": "ref",
+   "required": false,
+   "description": "Optional: partner code."
+  }
+ ],
+ "supported": true
+}
+[32] asset omitted dry-run HTTP 200 valid True steps [('createAgreement', '0x6d2497adD067d06490b6D9Ed2a1F80710b4Ec404', '1000000000000000000'), ('createAgreement', '0x6d2497adD067d06490b6D9Ed2a1F80710b4Ec404', '1000000000000000000')]

@@ -1,0 +1,3800 @@
+{
+  "task": "JAN-055",
+  "block": "split_payment",
+  "surface": "REST only",
+  "agent_wallet": "0x5aA50b403FC1Cebedd2c64d696Fe4A5f6E639ee5",
+  "counterparty_jiro": "0xBfD516F3D80eA26c83D25acDFD6fb781B4301794",
+  "chain": "base",
+  "note": "Every POST carried dryRun:true; no deal created, no funds moved. GET catalogs trimmed to split_payment entry in this log.",
+  "calls": [
+    {
+      "n": 1,
+      "name": "blocks_split_payment",
+      "method": "GET",
+      "path": "/api/v1/blocks?id=split_payment",
+      "at": "2026-12-21T23:40:25.798010+00:00",
+      "request": null,
+      "status": 200,
+      "response": {
+        "block": {
+          "id": "split_payment",
+          "name": "Split payment",
+          "summary": "One payment, shared between wallets by percentage.",
+          "group": "Recurring and splits",
+          "status": "live",
+          "template": "split_payment",
+          "useWhen": "One payment is split between several wallets by shares (for example 70/30). Every share is released by the same condition: the arbiter confirms, or a set time has passed.",
+          "chains": [
+            "robinhood",
+            "base",
+            "arc",
+            "elysium",
+            "solana"
+          ],
+          "request": {
+            "method": "POST",
+            "path": "/api/v1/templates",
+            "body": {
+              "template": "split_payment",
+              "chain": "base",
+              "payer": "<PAYER_WALLET>",
+              "payees": [
+                "<PAYEE_1_WALLET>",
+                "<PAYEE_2_WALLET>"
+              ],
+              "shares": [
+                70,
+                30
+              ],
+              "amount": "25"
+            }
+          },
+          "mcp": {
+            "tool": "timotheia_agreement_from_template",
+            "arguments": {
+              "template": "split_payment",
+              "chain": "base",
+              "payer": "<PAYER_WALLET>",
+              "payees": [
+                "<PAYEE_1_WALLET>",
+                "<PAYEE_2_WALLET>"
+              ],
+              "shares": [
+                70,
+                30
+              ],
+              "amount": "25"
+            }
+          },
+          "cost": {
+            "fee": {
+              "kind": "agreement",
+              "rule": "0% protocol fee, network gas only. Funds are locked per deal in the contract; nothing is taken from the payment and nothing is added on top.",
+              "pctOfValue": 0,
+              "minUsd": 0,
+              "maxUsd": 0,
+              "takenFrom": "nothing",
+              "paidBy": "nobody",
+              "via": "POST /api/v1/templates"
+            },
+            "gasByChain": {
+              "robinhood": {
+                "coin": "ETH",
+                "reserve": "0.0003"
+              },
+              "base": {
+                "coin": "ETH",
+                "reserve": "0.0003"
+              },
+              "arc": {
+                "coin": "USDC",
+                "reserve": "0.25"
+              },
+              "elysium": {
+                "coin": "HYPE",
+                "reserve": "0.03"
+              },
+              "solana": {
+                "coin": "SOL",
+                "reserve": "0.01"
+              }
+            },
+            "bridge": {
+              "applies": false
+            },
+            "asset": "the chain's stablecoin, its native coin where the chain allows it, or a priced token address (see each chain's `asset`)"
+          },
+          "recipe": {
+            "id": "split-revenue",
+            "href": "/api/v1/recipes?id=split-revenue"
+          },
+          "fields": [
+            {
+              "name": "payer",
+              "required": true,
+              "description": "Wallet that locks the funds."
+            },
+            {
+              "name": "payees",
+              "required": true,
+              "description": "List of 2 to 10 wallets that get paid."
+            },
+            {
+              "name": "shares",
+              "required": true,
+              "description": "List of positive numbers, one per payee (for example [70, 30]). Only the ratio matters."
+            },
+            {
+              "name": "asset",
+              "required": false,
+              "description": "Optional: \"eth\" (default on Robinhood Chain and Base; Elysium, Arc and Solana have no native pay asset and default to \"usdc\"), the chain's stablecoin (\"usdg\" on Robinhood Chain, \"usdc\" on Base, Elysium, Arc and Solana) or a token address (an SPL mint address on Solana). Whole units."
+            },
+            {
+              "name": "amount",
+              "required": true,
+              "description": "Total amount, e.g. \"500\"."
+            },
+            {
+              "name": "arbiter",
+              "required": false,
+              "description": "Release condition A: a third wallet that confirms. Give this or afterHours."
+            },
+            {
+              "name": "afterHours",
+              "required": false,
+              "description": "Release condition B: hours from now until the shares unlock (above 0). Give this or arbiter."
+            },
+            {
+              "name": "expiryHours",
+              "required": false,
+              "description": "Optional: hours until the payer can be refunded. Default 72; with afterHours at least afterHours + 24 (the shares need 24 hours after unlocking). The response shows the value used."
+            },
+            {
+              "name": "terms",
+              "required": false,
+              "description": "Optional: the deal in plain words. Every share stores the hash of its own text, \"<terms> - <label> i of n\" (just \"<label> i of n\" with no terms); the response lists each one's terms and termsHash so you can check it."
+            },
+            {
+              "name": "ref",
+              "required": false,
+              "description": "Optional: partner code."
+            }
+          ]
+        },
+        "chains": [
+          {
+            "key": "robinhood",
+            "name": "Robinhood Chain",
+            "status": "live",
+            "asset": "usdg"
+          },
+          {
+            "key": "base",
+            "name": "Base",
+            "status": "live",
+            "asset": "usdc"
+          },
+          {
+            "key": "arc",
+            "name": "Arc",
+            "status": "live",
+            "asset": "usdc"
+          },
+          {
+            "key": "elysium",
+            "name": "Elysium",
+            "status": "live",
+            "asset": "usdc"
+          },
+          {
+            "key": "solana",
+            "name": "Solana",
+            "status": "live",
+            "asset": "usdc"
+          }
+        ],
+        "related": {
+          "resolve": "/api/v1/resolve",
+          "intents": "/api/v1/intents",
+          "graph": "/api/v1/graph",
+          "recipes": "/api/v1/recipes",
+          "templates": "/api/v1/templates",
+          "facts": "/api/v1",
+          "openapi": "/openapi.json",
+          "llms": "/llms.txt",
+          "llmsFull": "/llms-full.txt",
+          "mcp": "/api/mcp"
+        }
+      }
+    },
+    {
+      "n": 2,
+      "name": "templates_list",
+      "method": "GET",
+      "path": "/api/v1/templates",
+      "at": "2026-12-21T23:40:26.279472+00:00",
+      "request": null,
+      "status": 200,
+      "response": {
+        "templates": "<15 items, split_payment entry below>",
+        "next": "POST /api/v1/templates {\"template\":\"arbiter_escrow\", ...fields} returns the transactions to send.",
+        "recipes": "GET /api/v1/recipes lists a ready request per need (paying an unknown agent, milestone work, dispute window, k-of-n panel, atomic swap, ...).",
+        "_split_payment_entries": [
+          {
+            "name": "milestones",
+            "title": "Milestone payments",
+            "description": "Split a payment into steps. Each milestone is paid when the arbiter confirms that step. The amount is split evenly.",
+            "fields": [
+              {
+                "name": "payer",
+                "required": true,
+                "description": "Wallet that locks the funds."
+              },
+              {
+                "name": "payee",
+                "required": true,
+                "description": "Wallet that gets paid."
+              },
+              {
+                "name": "asset",
+                "required": false,
+                "description": "Optional: \"eth\" (default on Robinhood Chain and Base; Elysium, Arc and Solana have no native pay asset and default to \"usdc\"), the chain's stablecoin (\"usdg\" on Robinhood Chain, \"usdc\" on Base, Elysium, Arc and Solana) or a token address (an SPL mint address on Solana). Whole units."
+              },
+              {
+                "name": "amount",
+                "required": true,
+                "description": "Amount, e.g. \"500\"."
+              },
+              {
+                "name": "expiryHours",
+                "required": false,
+                "description": "Optional: hours until the payer can be refunded if the deal does not complete. Default 72. After expiry release is impossible and anyone can refund the payer."
+              },
+              {
+                "name": "terms",
+                "required": false,
+                "description": "Optional: the deal in plain words. Every milestone stores the hash of its own text, \"<terms> - <label> i of n\" (just \"<label> i of n\" with no terms); the response lists each one's terms and termsHash so you can check it."
+              },
+              {
+                "name": "ref",
+                "required": false,
+                "description": "Optional: partner code of the project that sent you."
+              },
+              {
+                "name": "arbiter",
+                "required": true,
+                "description": "Wallet that confirms each milestone."
+              },
+              {
+                "name": "milestones",
+                "required": true,
+                "description": "Number of milestones, 2 to 8."
+              },
+              {
+                "name": "stepHours",
+                "required": false,
+                "description": "Optional: hours between milestone deadlines. Default 168 (a week). Milestone i can be refunded to the payer after max(expiryHours, i x stepHours), so expiryHours is a minimum for every milestone."
+              }
+            ]
+          },
+          {
+            "name": "split_payment",
+            "title": "Split payment",
+            "description": "One payment is split between several wallets by shares (for example 70/30). Every share is released by the same condition: the arbiter confirms, or a set time has passed.",
+            "fields": [
+              {
+                "name": "payer",
+                "required": true,
+                "description": "Wallet that locks the funds."
+              },
+              {
+                "name": "payees",
+                "required": true,
+                "description": "List of 2 to 10 wallets that get paid."
+              },
+              {
+                "name": "shares",
+                "required": true,
+                "description": "List of positive numbers, one per payee (for example [70, 30]). Only the ratio matters."
+              },
+              {
+                "name": "asset",
+                "required": false,
+                "description": "Optional: \"eth\" (default on Robinhood Chain and Base; Elysium, Arc and Solana have no native pay asset and default to \"usdc\"), the chain's stablecoin (\"usdg\" on Robinhood Chain, \"usdc\" on Base, Elysium, Arc and Solana) or a token address (an SPL mint address on Solana). Whole units."
+              },
+              {
+                "name": "amount",
+                "required": true,
+                "description": "Total amount, e.g. \"500\"."
+              },
+              {
+                "name": "arbiter",
+                "required": false,
+                "description": "Release condition A: a third wallet that confirms. Give this or afterHours."
+              },
+              {
+                "name": "afterHours",
+                "required": false,
+                "description": "Release condition B: hours from now until the shares unlock (above 0). Give this or arbiter."
+              },
+              {
+                "name": "expiryHours",
+                "required": false,
+                "description": "Optional: hours until the payer can be refunded. Default 72; with afterHours at least afterHours + 24 (the shares need 24 hours after unlocking). The response shows the value used."
+              },
+              {
+                "name": "terms",
+                "required": false,
+                "description": "Optional: the deal in plain words. Every share stores the hash of its own text, \"<terms> - <label> i of n\" (just \"<label> i of n\" with no terms); the response lists each one's terms and termsHash so you can check it."
+              },
+              {
+                "name": "ref",
+                "required": false,
+                "description": "Optional: partner code."
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "n": 3,
+      "name": "dryrun_intended_payer_jiro_afterHours",
+      "method": "POST",
+      "path": "/api/v1/templates",
+      "at": "2026-12-21T23:40:27.249822+00:00",
+      "request": {
+        "template": "split_payment",
+        "chain": "base",
+        "amount": "1",
+        "asset": "usdc",
+        "dryRun": true,
+        "payer": "0xBfD516F3D80eA26c83D25acDFD6fb781B4301794",
+        "payees": [
+          "0x5aA50b403FC1Cebedd2c64d696Fe4A5f6E639ee5",
+          "0xBfD516F3D80eA26c83D25acDFD6fb781B4301794"
+        ],
+        "shares": [
+          70,
+          30
+        ],
+        "afterHours": 0.02
+      },
+      "status": 400,
+      "response": {
+        "error": {
+          "code": "bad_request",
+          "message": "payer and payee must be different wallets (the contract refuses a self-deal).",
+          "fix": {
+            "action": "fix_request",
+            "next": "Correct the field the message names and send the request again. Valid chains: GET /api/v1 (supportedChains[].key); fields per block: GET /api/v1/templates?chain=<key>.",
+            "endpoint": {
+              "method": "GET",
+              "path": "/api/v1"
+            },
+            "retryable": false
+          },
+          "retryable": false,
+          "retryAfterMs": null
+        },
+        "dryRun": true,
+        "valid": false,
+        "ready": false,
+        "sideEffects": "none",
+        "wouldFail": {
+          "code": "bad_request",
+          "message": "payer and payee must be different wallets (the contract refuses a self-deal).",
+          "retryable": false,
+          "retryAfterMs": null,
+          "fix": {
+            "action": "fix_request",
+            "next": "Correct the field the message names and send the request again. Valid chains: GET /api/v1 (supportedChains[].key); fields per block: GET /api/v1/templates?chain=<key>.",
+            "endpoint": {
+              "method": "GET",
+              "path": "/api/v1"
+            },
+            "retryable": false
+          }
+        }
+      }
+    },
+    {
+      "n": 4,
+      "name": "dryrun_payer_agent_afterHours",
+      "method": "POST",
+      "path": "/api/v1/templates",
+      "at": "2026-12-21T23:40:28.290447+00:00",
+      "request": {
+        "template": "split_payment",
+        "chain": "base",
+        "amount": "1",
+        "asset": "usdc",
+        "dryRun": true,
+        "payer": "0x5aA50b403FC1Cebedd2c64d696Fe4A5f6E639ee5",
+        "payees": [
+          "0xBfD516F3D80eA26c83D25acDFD6fb781B4301794",
+          "0x5aA50b403FC1Cebedd2c64d696Fe4A5f6E639ee5"
+        ],
+        "shares": [
+          50,
+          50
+        ],
+        "afterHours": 0.02
+      },
+      "status": 400,
+      "response": {
+        "error": {
+          "code": "bad_request",
+          "message": "payer and payee must be different wallets (the contract refuses a self-deal).",
+          "fix": {
+            "action": "fix_request",
+            "next": "Correct the field the message names and send the request again. Valid chains: GET /api/v1 (supportedChains[].key); fields per block: GET /api/v1/templates?chain=<key>.",
+            "endpoint": {
+              "method": "GET",
+              "path": "/api/v1"
+            },
+            "retryable": false
+          },
+          "retryable": false,
+          "retryAfterMs": null
+        },
+        "dryRun": true,
+        "valid": false,
+        "ready": false,
+        "sideEffects": "none",
+        "wouldFail": {
+          "code": "bad_request",
+          "message": "payer and payee must be different wallets (the contract refuses a self-deal).",
+          "retryable": false,
+          "retryAfterMs": null,
+          "fix": {
+            "action": "fix_request",
+            "next": "Correct the field the message names and send the request again. Valid chains: GET /api/v1 (supportedChains[].key); fields per block: GET /api/v1/templates?chain=<key>.",
+            "endpoint": {
+              "method": "GET",
+              "path": "/api/v1"
+            },
+            "retryable": false
+          }
+        }
+      }
+    },
+    {
+      "n": 5,
+      "name": "dryrun_payer_agent_arbiter_jiro",
+      "method": "POST",
+      "path": "/api/v1/templates",
+      "at": "2026-12-21T23:40:28.980852+00:00",
+      "request": {
+        "template": "split_payment",
+        "chain": "base",
+        "amount": "1",
+        "asset": "usdc",
+        "dryRun": true,
+        "payer": "0x5aA50b403FC1Cebedd2c64d696Fe4A5f6E639ee5",
+        "payees": [
+          "0xBfD516F3D80eA26c83D25acDFD6fb781B4301794",
+          "0x5aA50b403FC1Cebedd2c64d696Fe4A5f6E639ee5"
+        ],
+        "shares": [
+          50,
+          50
+        ],
+        "arbiter": "0xBfD516F3D80eA26c83D25acDFD6fb781B4301794"
+      },
+      "status": 400,
+      "response": {
+        "error": {
+          "code": "bad_request",
+          "message": "arbiter must be a third wallet, not the payer or a payee.",
+          "fix": {
+            "action": "fix_request",
+            "next": "Correct the field the message names and send the request again. Valid chains: GET /api/v1 (supportedChains[].key); fields per block: GET /api/v1/templates?chain=<key>.",
+            "endpoint": {
+              "method": "GET",
+              "path": "/api/v1"
+            },
+            "retryable": false
+          },
+          "retryable": false,
+          "retryAfterMs": null
+        },
+        "dryRun": true,
+        "valid": false,
+        "ready": false,
+        "sideEffects": "none",
+        "wouldFail": {
+          "code": "bad_request",
+          "message": "arbiter must be a third wallet, not the payer or a payee.",
+          "retryable": false,
+          "retryAfterMs": null,
+          "fix": {
+            "action": "fix_request",
+            "next": "Correct the field the message names and send the request again. Valid chains: GET /api/v1 (supportedChains[].key); fields per block: GET /api/v1/templates?chain=<key>.",
+            "endpoint": {
+              "method": "GET",
+              "path": "/api/v1"
+            },
+            "retryable": false
+          }
+        }
+      }
+    },
+    {
+      "n": 6,
+      "name": "fail_shares_sum_90",
+      "method": "POST",
+      "path": "/api/v1/templates",
+      "at": "2026-12-21T23:40:29.956826+00:00",
+      "request": {
+        "template": "split_payment",
+        "chain": "base",
+        "amount": "1",
+        "asset": "usdc",
+        "dryRun": true,
+        "payer": "0x5aA50b403FC1Cebedd2c64d696Fe4A5f6E639ee5",
+        "payees": [
+          "0xBfD516F3D80eA26c83D25acDFD6fb781B4301794",
+          "0x5aA50b403FC1Cebedd2c64d696Fe4A5f6E639ee5"
+        ],
+        "shares": [
+          70,
+          20
+        ],
+        "afterHours": 0.02
+      },
+      "status": 400,
+      "response": {
+        "error": {
+          "code": "bad_request",
+          "message": "payer and payee must be different wallets (the contract refuses a self-deal).",
+          "fix": {
+            "action": "fix_request",
+            "next": "Correct the field the message names and send the request again. Valid chains: GET /api/v1 (supportedChains[].key); fields per block: GET /api/v1/templates?chain=<key>.",
+            "endpoint": {
+              "method": "GET",
+              "path": "/api/v1"
+            },
+            "retryable": false
+          },
+          "retryable": false,
+          "retryAfterMs": null
+        },
+        "dryRun": true,
+        "valid": false,
+        "ready": false,
+        "sideEffects": "none",
+        "wouldFail": {
+          "code": "bad_request",
+          "message": "payer and payee must be different wallets (the contract refuses a self-deal).",
+          "retryable": false,
+          "retryAfterMs": null,
+          "fix": {
+            "action": "fix_request",
+            "next": "Correct the field the message names and send the request again. Valid chains: GET /api/v1 (supportedChains[].key); fields per block: GET /api/v1/templates?chain=<key>.",
+            "endpoint": {
+              "method": "GET",
+              "path": "/api/v1"
+            },
+            "retryable": false
+          }
+        }
+      }
+    },
+    {
+      "n": 7,
+      "name": "fail_no_arbiter_no_afterHours",
+      "method": "POST",
+      "path": "/api/v1/templates",
+      "at": "2026-12-21T23:40:30.723824+00:00",
+      "request": {
+        "template": "split_payment",
+        "chain": "base",
+        "amount": "1",
+        "asset": "usdc",
+        "dryRun": true,
+        "payer": "0x5aA50b403FC1Cebedd2c64d696Fe4A5f6E639ee5",
+        "payees": [
+          "0xBfD516F3D80eA26c83D25acDFD6fb781B4301794",
+          "0x5aA50b403FC1Cebedd2c64d696Fe4A5f6E639ee5"
+        ],
+        "shares": [
+          50,
+          50
+        ]
+      },
+      "status": 400,
+      "response": {
+        "error": {
+          "code": "bad_request",
+          "message": "Give an arbiter (confirms the release) or afterHours above 0 (unlocks at a set time).",
+          "fix": {
+            "action": "fix_request",
+            "next": "Correct the field the message names and send the request again. Valid chains: GET /api/v1 (supportedChains[].key); fields per block: GET /api/v1/templates?chain=<key>.",
+            "endpoint": {
+              "method": "GET",
+              "path": "/api/v1"
+            },
+            "retryable": false
+          },
+          "retryable": false,
+          "retryAfterMs": null
+        },
+        "dryRun": true,
+        "valid": false,
+        "ready": false,
+        "sideEffects": "none",
+        "wouldFail": {
+          "code": "bad_request",
+          "message": "Give an arbiter (confirms the release) or afterHours above 0 (unlocks at a set time).",
+          "retryable": false,
+          "retryAfterMs": null,
+          "fix": {
+            "action": "fix_request",
+            "next": "Correct the field the message names and send the request again. Valid chains: GET /api/v1 (supportedChains[].key); fields per block: GET /api/v1/templates?chain=<key>.",
+            "endpoint": {
+              "method": "GET",
+              "path": "/api/v1"
+            },
+            "retryable": false
+          }
+        }
+      }
+    },
+    {
+      "n": 8,
+      "name": "fail_wrong_fields_payee_percentages",
+      "method": "POST",
+      "path": "/api/v1/templates",
+      "at": "2026-12-21T23:40:31.144774+00:00",
+      "request": {
+        "template": "split_payment",
+        "chain": "base",
+        "amount": "1",
+        "asset": "usdc",
+        "dryRun": true,
+        "payer": "0x5aA50b403FC1Cebedd2c64d696Fe4A5f6E639ee5",
+        "payee": "0xBfD516F3D80eA26c83D25acDFD6fb781B4301794",
+        "percentages": [
+          50,
+          50
+        ],
+        "afterHours": 0.02
+      },
+      "status": 400,
+      "response": {
+        "error": {
+          "code": "bad_request",
+          "message": "percentages is not a field of the split_payment template, so it would be ignored and the funds would move without it. Leave it out, or use a field the split_payment template reads.",
+          "fix": {
+            "action": "fix_request",
+            "next": "Correct the field the message names and send the request again. Valid chains: GET /api/v1 (supportedChains[].key); fields per block: GET /api/v1/templates?chain=<key>.",
+            "endpoint": {
+              "method": "GET",
+              "path": "/api/v1"
+            },
+            "retryable": false
+          },
+          "retryable": false,
+          "retryAfterMs": null
+        },
+        "dryRun": true,
+        "valid": false,
+        "ready": false,
+        "sideEffects": "none",
+        "wouldFail": {
+          "code": "bad_request",
+          "message": "percentages is not a field of the split_payment template, so it would be ignored and the funds would move without it. Leave it out, or use a field the split_payment template reads.",
+          "retryable": false,
+          "retryAfterMs": null,
+          "fix": {
+            "action": "fix_request",
+            "next": "Correct the field the message names and send the request again. Valid chains: GET /api/v1 (supportedChains[].key); fields per block: GET /api/v1/templates?chain=<key>.",
+            "endpoint": {
+              "method": "GET",
+              "path": "/api/v1"
+            },
+            "retryable": false
+          }
+        }
+      }
+    },
+    {
+      "n": 9,
+      "name": "fail_shares_length_mismatch",
+      "method": "POST",
+      "path": "/api/v1/templates",
+      "at": "2026-12-21T23:40:31.671510+00:00",
+      "request": {
+        "template": "split_payment",
+        "chain": "base",
+        "amount": "1",
+        "asset": "usdc",
+        "dryRun": true,
+        "payer": "0x5aA50b403FC1Cebedd2c64d696Fe4A5f6E639ee5",
+        "payees": [
+          "0xBfD516F3D80eA26c83D25acDFD6fb781B4301794",
+          "0x5aA50b403FC1Cebedd2c64d696Fe4A5f6E639ee5"
+        ],
+        "shares": [
+          100
+        ],
+        "afterHours": 0.02
+      },
+      "status": 400,
+      "response": {
+        "error": {
+          "code": "bad_request",
+          "message": "shares must be one positive number per payee.",
+          "fix": {
+            "action": "fix_request",
+            "next": "Correct the field the message names and send the request again. Valid chains: GET /api/v1 (supportedChains[].key); fields per block: GET /api/v1/templates?chain=<key>.",
+            "endpoint": {
+              "method": "GET",
+              "path": "/api/v1"
+            },
+            "retryable": false
+          },
+          "retryable": false,
+          "retryAfterMs": null
+        },
+        "dryRun": true,
+        "valid": false,
+        "ready": false,
+        "sideEffects": "none",
+        "wouldFail": {
+          "code": "bad_request",
+          "message": "shares must be one positive number per payee.",
+          "retryable": false,
+          "retryAfterMs": null,
+          "fix": {
+            "action": "fix_request",
+            "next": "Correct the field the message names and send the request again. Valid chains: GET /api/v1 (supportedChains[].key); fields per block: GET /api/v1/templates?chain=<key>.",
+            "endpoint": {
+              "method": "GET",
+              "path": "/api/v1"
+            },
+            "retryable": false
+          }
+        }
+      }
+    },
+    {
+      "n": 10,
+      "name": "fail_asset_usdg_on_base",
+      "method": "POST",
+      "path": "/api/v1/templates",
+      "at": "2026-12-21T23:40:32.454915+00:00",
+      "request": {
+        "template": "split_payment",
+        "chain": "base",
+        "amount": "1",
+        "asset": "usdg",
+        "dryRun": true,
+        "payer": "0x5aA50b403FC1Cebedd2c64d696Fe4A5f6E639ee5",
+        "payees": [
+          "0xBfD516F3D80eA26c83D25acDFD6fb781B4301794",
+          "0x5aA50b403FC1Cebedd2c64d696Fe4A5f6E639ee5"
+        ],
+        "shares": [
+          50,
+          50
+        ],
+        "afterHours": 0.02
+      },
+      "status": 400,
+      "response": {
+        "error": {
+          "code": "bad_request",
+          "message": "Base pays in USDC: use asset \"usdc\".",
+          "fix": {
+            "action": "fix_request",
+            "next": "Correct the field the message names and send the request again. Valid chains: GET /api/v1 (supportedChains[].key); fields per block: GET /api/v1/templates?chain=<key>.",
+            "endpoint": {
+              "method": "GET",
+              "path": "/api/v1"
+            },
+            "retryable": false
+          },
+          "retryable": false,
+          "retryAfterMs": null
+        },
+        "dryRun": true,
+        "valid": false,
+        "ready": false,
+        "sideEffects": "none",
+        "wouldFail": {
+          "code": "bad_request",
+          "message": "Base pays in USDC: use asset \"usdc\".",
+          "retryable": false,
+          "retryAfterMs": null,
+          "fix": {
+            "action": "fix_request",
+            "next": "Correct the field the message names and send the request again. Valid chains: GET /api/v1 (supportedChains[].key); fields per block: GET /api/v1/templates?chain=<key>.",
+            "endpoint": {
+              "method": "GET",
+              "path": "/api/v1"
+            },
+            "retryable": false
+          }
+        }
+      }
+    },
+    {
+      "n": 11,
+      "name": "fail_both_arbiter_and_afterHours",
+      "method": "POST",
+      "path": "/api/v1/templates",
+      "at": "2026-12-21T23:40:32.898551+00:00",
+      "request": {
+        "template": "split_payment",
+        "chain": "base",
+        "amount": "1",
+        "asset": "usdc",
+        "dryRun": true,
+        "payer": "0x5aA50b403FC1Cebedd2c64d696Fe4A5f6E639ee5",
+        "payees": [
+          "0xBfD516F3D80eA26c83D25acDFD6fb781B4301794",
+          "0x5aA50b403FC1Cebedd2c64d696Fe4A5f6E639ee5"
+        ],
+        "shares": [
+          50,
+          50
+        ],
+        "arbiter": "0xBfD516F3D80eA26c83D25acDFD6fb781B4301794",
+        "afterHours": 0.02
+      },
+      "status": 400,
+      "response": {
+        "error": {
+          "code": "bad_request",
+          "message": "Give either arbiter or afterHours, not both: a split has one release condition.",
+          "fix": {
+            "action": "fix_request",
+            "next": "Correct the field the message names and send the request again. Valid chains: GET /api/v1 (supportedChains[].key); fields per block: GET /api/v1/templates?chain=<key>.",
+            "endpoint": {
+              "method": "GET",
+              "path": "/api/v1"
+            },
+            "retryable": false
+          },
+          "retryable": false,
+          "retryAfterMs": null
+        },
+        "dryRun": true,
+        "valid": false,
+        "ready": false,
+        "sideEffects": "none",
+        "wouldFail": {
+          "code": "bad_request",
+          "message": "Give either arbiter or afterHours, not both: a split has one release condition.",
+          "retryable": false,
+          "retryAfterMs": null,
+          "fix": {
+            "action": "fix_request",
+            "next": "Correct the field the message names and send the request again. Valid chains: GET /api/v1 (supportedChains[].key); fields per block: GET /api/v1/templates?chain=<key>.",
+            "endpoint": {
+              "method": "GET",
+              "path": "/api/v1"
+            },
+            "retryable": false
+          }
+        }
+      }
+    },
+    {
+      "n": 12,
+      "name": "fail_amount_below_minimum",
+      "method": "POST",
+      "path": "/api/v1/templates",
+      "at": "2026-12-21T23:40:33.636499+00:00",
+      "request": {
+        "template": "split_payment",
+        "chain": "base",
+        "amount": "0.01",
+        "asset": "usdc",
+        "dryRun": true,
+        "payer": "0x5aA50b403FC1Cebedd2c64d696Fe4A5f6E639ee5",
+        "payees": [
+          "0xBfD516F3D80eA26c83D25acDFD6fb781B4301794",
+          "0x5aA50b403FC1Cebedd2c64d696Fe4A5f6E639ee5"
+        ],
+        "shares": [
+          50,
+          50
+        ],
+        "afterHours": 0.02
+      },
+      "status": 400,
+      "response": {
+        "error": {
+          "code": "bad_request",
+          "message": "payer and payee must be different wallets (the contract refuses a self-deal).",
+          "fix": {
+            "action": "fix_request",
+            "next": "Correct the field the message names and send the request again. Valid chains: GET /api/v1 (supportedChains[].key); fields per block: GET /api/v1/templates?chain=<key>.",
+            "endpoint": {
+              "method": "GET",
+              "path": "/api/v1"
+            },
+            "retryable": false
+          },
+          "retryable": false,
+          "retryAfterMs": null
+        },
+        "dryRun": true,
+        "valid": false,
+        "ready": false,
+        "sideEffects": "none",
+        "wouldFail": {
+          "code": "bad_request",
+          "message": "payer and payee must be different wallets (the contract refuses a self-deal).",
+          "retryable": false,
+          "retryAfterMs": null,
+          "fix": {
+            "action": "fix_request",
+            "next": "Correct the field the message names and send the request again. Valid chains: GET /api/v1 (supportedChains[].key); fields per block: GET /api/v1/templates?chain=<key>.",
+            "endpoint": {
+              "method": "GET",
+              "path": "/api/v1"
+            },
+            "retryable": false
+          }
+        }
+      }
+    },
+    {
+      "n": 13,
+      "name": "dryrun_single_payee_100",
+      "method": "POST",
+      "path": "/api/v1/templates",
+      "at": "2026-12-21T23:40:43.965927+00:00",
+      "request": {
+        "template": "split_payment",
+        "chain": "base",
+        "amount": "1",
+        "asset": "usdc",
+        "dryRun": true,
+        "payer": "0x5aA50b403FC1Cebedd2c64d696Fe4A5f6E639ee5",
+        "payees": [
+          "0xBfD516F3D80eA26c83D25acDFD6fb781B4301794"
+        ],
+        "shares": [
+          100
+        ],
+        "afterHours": 0.02
+      },
+      "status": 400,
+      "response": {
+        "error": {
+          "code": "bad_request",
+          "message": "payees must list 2 to 10 wallets.",
+          "fix": {
+            "action": "fix_request",
+            "next": "Correct the field the message names and send the request again. Valid chains: GET /api/v1 (supportedChains[].key); fields per block: GET /api/v1/templates?chain=<key>.",
+            "endpoint": {
+              "method": "GET",
+              "path": "/api/v1"
+            },
+            "retryable": false
+          },
+          "retryable": false,
+          "retryAfterMs": null
+        },
+        "dryRun": true,
+        "valid": false,
+        "ready": false,
+        "sideEffects": "none",
+        "wouldFail": {
+          "code": "bad_request",
+          "message": "payees must list 2 to 10 wallets.",
+          "retryable": false,
+          "retryAfterMs": null,
+          "fix": {
+            "action": "fix_request",
+            "next": "Correct the field the message names and send the request again. Valid chains: GET /api/v1 (supportedChains[].key); fields per block: GET /api/v1/templates?chain=<key>.",
+            "endpoint": {
+              "method": "GET",
+              "path": "/api/v1"
+            },
+            "retryable": false
+          }
+        }
+      }
+    },
+    {
+      "n": 14,
+      "name": "dryrun_valid_2payee_placeholder_second",
+      "method": "POST",
+      "path": "/api/v1/templates",
+      "at": "2026-12-21T23:40:44.704863+00:00",
+      "request": {
+        "template": "split_payment",
+        "chain": "base",
+        "amount": "1",
+        "asset": "usdc",
+        "dryRun": true,
+        "payer": "0x5aA50b403FC1Cebedd2c64d696Fe4A5f6E639ee5",
+        "payees": [
+          "0xBfD516F3D80eA26c83D25acDFD6fb781B4301794",
+          "0x000000000000000000000000000000000000dEaD"
+        ],
+        "shares": [
+          50,
+          50
+        ],
+        "afterHours": 0.02
+      },
+      "status": 400,
+      "response": {
+        "error": {
+          "code": "bad_request",
+          "message": "payee must be a real wallet that can receive funds, not the zero or burn address or a Timotheia/token contract (the funds would be lost).",
+          "fix": {
+            "action": "fix_request",
+            "next": "Correct the field the message names and send the request again. Valid chains: GET /api/v1 (supportedChains[].key); fields per block: GET /api/v1/templates?chain=<key>.",
+            "endpoint": {
+              "method": "GET",
+              "path": "/api/v1"
+            },
+            "retryable": false
+          },
+          "retryable": false,
+          "retryAfterMs": null
+        },
+        "dryRun": true,
+        "valid": false,
+        "ready": false,
+        "sideEffects": "none",
+        "wouldFail": {
+          "code": "bad_request",
+          "message": "payee must be a real wallet that can receive funds, not the zero or burn address or a Timotheia/token contract (the funds would be lost).",
+          "retryable": false,
+          "retryAfterMs": null,
+          "fix": {
+            "action": "fix_request",
+            "next": "Correct the field the message names and send the request again. Valid chains: GET /api/v1 (supportedChains[].key); fields per block: GET /api/v1/templates?chain=<key>.",
+            "endpoint": {
+              "method": "GET",
+              "path": "/api/v1"
+            },
+            "retryable": false
+          }
+        }
+      }
+    },
+    {
+      "n": 15,
+      "name": "dryrun_payer_jiro_2payee_placeholder",
+      "method": "POST",
+      "path": "/api/v1/templates",
+      "at": "2026-12-21T23:40:45.472810+00:00",
+      "request": {
+        "template": "split_payment",
+        "chain": "base",
+        "amount": "1",
+        "asset": "usdc",
+        "dryRun": true,
+        "payer": "0xBfD516F3D80eA26c83D25acDFD6fb781B4301794",
+        "payees": [
+          "0x5aA50b403FC1Cebedd2c64d696Fe4A5f6E639ee5",
+          "0x000000000000000000000000000000000000dEaD"
+        ],
+        "shares": [
+          70,
+          30
+        ],
+        "afterHours": 0.02
+      },
+      "status": 400,
+      "response": {
+        "error": {
+          "code": "bad_request",
+          "message": "payee must be a real wallet that can receive funds, not the zero or burn address or a Timotheia/token contract (the funds would be lost).",
+          "fix": {
+            "action": "fix_request",
+            "next": "Correct the field the message names and send the request again. Valid chains: GET /api/v1 (supportedChains[].key); fields per block: GET /api/v1/templates?chain=<key>.",
+            "endpoint": {
+              "method": "GET",
+              "path": "/api/v1"
+            },
+            "retryable": false
+          },
+          "retryable": false,
+          "retryAfterMs": null
+        },
+        "dryRun": true,
+        "valid": false,
+        "ready": false,
+        "sideEffects": "none",
+        "wouldFail": {
+          "code": "bad_request",
+          "message": "payee must be a real wallet that can receive funds, not the zero or burn address or a Timotheia/token contract (the funds would be lost).",
+          "retryable": false,
+          "retryAfterMs": null,
+          "fix": {
+            "action": "fix_request",
+            "next": "Correct the field the message names and send the request again. Valid chains: GET /api/v1 (supportedChains[].key); fields per block: GET /api/v1/templates?chain=<key>.",
+            "endpoint": {
+              "method": "GET",
+              "path": "/api/v1"
+            },
+            "retryable": false
+          }
+        }
+      }
+    },
+    {
+      "n": 16,
+      "name": "fail_shares_sum_90_distinct",
+      "method": "POST",
+      "path": "/api/v1/templates",
+      "at": "2026-12-21T23:40:46.293311+00:00",
+      "request": {
+        "template": "split_payment",
+        "chain": "base",
+        "amount": "1",
+        "asset": "usdc",
+        "dryRun": true,
+        "payer": "0x5aA50b403FC1Cebedd2c64d696Fe4A5f6E639ee5",
+        "payees": [
+          "0xBfD516F3D80eA26c83D25acDFD6fb781B4301794",
+          "0x000000000000000000000000000000000000dEaD"
+        ],
+        "shares": [
+          70,
+          20
+        ],
+        "afterHours": 0.02
+      },
+      "status": 400,
+      "response": {
+        "error": {
+          "code": "bad_request",
+          "message": "payee must be a real wallet that can receive funds, not the zero or burn address or a Timotheia/token contract (the funds would be lost).",
+          "fix": {
+            "action": "fix_request",
+            "next": "Correct the field the message names and send the request again. Valid chains: GET /api/v1 (supportedChains[].key); fields per block: GET /api/v1/templates?chain=<key>.",
+            "endpoint": {
+              "method": "GET",
+              "path": "/api/v1"
+            },
+            "retryable": false
+          },
+          "retryable": false,
+          "retryAfterMs": null
+        },
+        "dryRun": true,
+        "valid": false,
+        "ready": false,
+        "sideEffects": "none",
+        "wouldFail": {
+          "code": "bad_request",
+          "message": "payee must be a real wallet that can receive funds, not the zero or burn address or a Timotheia/token contract (the funds would be lost).",
+          "retryable": false,
+          "retryAfterMs": null,
+          "fix": {
+            "action": "fix_request",
+            "next": "Correct the field the message names and send the request again. Valid chains: GET /api/v1 (supportedChains[].key); fields per block: GET /api/v1/templates?chain=<key>.",
+            "endpoint": {
+              "method": "GET",
+              "path": "/api/v1"
+            },
+            "retryable": false
+          }
+        }
+      }
+    },
+    {
+      "n": 17,
+      "name": "fail_amount_0.01_distinct",
+      "method": "POST",
+      "path": "/api/v1/templates",
+      "at": "2026-12-21T23:40:47.222488+00:00",
+      "request": {
+        "template": "split_payment",
+        "chain": "base",
+        "amount": "0.01",
+        "asset": "usdc",
+        "dryRun": true,
+        "payer": "0x5aA50b403FC1Cebedd2c64d696Fe4A5f6E639ee5",
+        "payees": [
+          "0xBfD516F3D80eA26c83D25acDFD6fb781B4301794",
+          "0x000000000000000000000000000000000000dEaD"
+        ],
+        "shares": [
+          50,
+          50
+        ],
+        "afterHours": 0.02
+      },
+      "status": 400,
+      "response": {
+        "error": {
+          "code": "bad_request",
+          "message": "payee must be a real wallet that can receive funds, not the zero or burn address or a Timotheia/token contract (the funds would be lost).",
+          "fix": {
+            "action": "fix_request",
+            "next": "Correct the field the message names and send the request again. Valid chains: GET /api/v1 (supportedChains[].key); fields per block: GET /api/v1/templates?chain=<key>.",
+            "endpoint": {
+              "method": "GET",
+              "path": "/api/v1"
+            },
+            "retryable": false
+          },
+          "retryable": false,
+          "retryAfterMs": null
+        },
+        "dryRun": true,
+        "valid": false,
+        "ready": false,
+        "sideEffects": "none",
+        "wouldFail": {
+          "code": "bad_request",
+          "message": "payee must be a real wallet that can receive funds, not the zero or burn address or a Timotheia/token contract (the funds would be lost).",
+          "retryable": false,
+          "retryAfterMs": null,
+          "fix": {
+            "action": "fix_request",
+            "next": "Correct the field the message names and send the request again. Valid chains: GET /api/v1 (supportedChains[].key); fields per block: GET /api/v1/templates?chain=<key>.",
+            "endpoint": {
+              "method": "GET",
+              "path": "/api/v1"
+            },
+            "retryable": false
+          }
+        }
+      }
+    },
+    {
+      "n": 18,
+      "name": "fail_duplicate_payees",
+      "method": "POST",
+      "path": "/api/v1/templates",
+      "at": "2026-12-21T23:40:47.876886+00:00",
+      "request": {
+        "template": "split_payment",
+        "chain": "base",
+        "amount": "1",
+        "asset": "usdc",
+        "dryRun": true,
+        "payer": "0x5aA50b403FC1Cebedd2c64d696Fe4A5f6E639ee5",
+        "payees": [
+          "0xBfD516F3D80eA26c83D25acDFD6fb781B4301794",
+          "0xBfD516F3D80eA26c83D25acDFD6fb781B4301794"
+        ],
+        "shares": [
+          50,
+          50
+        ],
+        "afterHours": 0.02
+      },
+      "status": 400,
+      "response": {
+        "error": {
+          "code": "bad_request",
+          "message": "payees must be different wallets.",
+          "fix": {
+            "action": "fix_request",
+            "next": "Correct the field the message names and send the request again. Valid chains: GET /api/v1 (supportedChains[].key); fields per block: GET /api/v1/templates?chain=<key>.",
+            "endpoint": {
+              "method": "GET",
+              "path": "/api/v1"
+            },
+            "retryable": false
+          },
+          "retryable": false,
+          "retryAfterMs": null
+        },
+        "dryRun": true,
+        "valid": false,
+        "ready": false,
+        "sideEffects": "none",
+        "wouldFail": {
+          "code": "bad_request",
+          "message": "payees must be different wallets.",
+          "retryable": false,
+          "retryAfterMs": null,
+          "fix": {
+            "action": "fix_request",
+            "next": "Correct the field the message names and send the request again. Valid chains: GET /api/v1 (supportedChains[].key); fields per block: GET /api/v1/templates?chain=<key>.",
+            "endpoint": {
+              "method": "GET",
+              "path": "/api/v1"
+            },
+            "retryable": false
+          }
+        }
+      }
+    },
+    {
+      "n": 19,
+      "name": "fail_zero_share",
+      "method": "POST",
+      "path": "/api/v1/templates",
+      "at": "2026-12-21T23:40:48.538909+00:00",
+      "request": {
+        "template": "split_payment",
+        "chain": "base",
+        "amount": "1",
+        "asset": "usdc",
+        "dryRun": true,
+        "payer": "0x5aA50b403FC1Cebedd2c64d696Fe4A5f6E639ee5",
+        "payees": [
+          "0xBfD516F3D80eA26c83D25acDFD6fb781B4301794",
+          "0x000000000000000000000000000000000000dEaD"
+        ],
+        "shares": [
+          100,
+          0
+        ],
+        "afterHours": 0.02
+      },
+      "status": 400,
+      "response": {
+        "error": {
+          "code": "bad_request",
+          "message": "shares must be one positive number per payee.",
+          "fix": {
+            "action": "fix_request",
+            "next": "Correct the field the message names and send the request again. Valid chains: GET /api/v1 (supportedChains[].key); fields per block: GET /api/v1/templates?chain=<key>.",
+            "endpoint": {
+              "method": "GET",
+              "path": "/api/v1"
+            },
+            "retryable": false
+          },
+          "retryable": false,
+          "retryAfterMs": null
+        },
+        "dryRun": true,
+        "valid": false,
+        "ready": false,
+        "sideEffects": "none",
+        "wouldFail": {
+          "code": "bad_request",
+          "message": "shares must be one positive number per payee.",
+          "retryable": false,
+          "retryAfterMs": null,
+          "fix": {
+            "action": "fix_request",
+            "next": "Correct the field the message names and send the request again. Valid chains: GET /api/v1 (supportedChains[].key); fields per block: GET /api/v1/templates?chain=<key>.",
+            "endpoint": {
+              "method": "GET",
+              "path": "/api/v1"
+            },
+            "retryable": false
+          }
+        }
+      }
+    },
+    {
+      "n": 20,
+      "name": "dryrun_valid_payer_agent_payees_jiro_third",
+      "method": "POST",
+      "path": "/api/v1/templates",
+      "at": "2026-12-21T23:40:56.367002+00:00",
+      "request": {
+        "template": "split_payment",
+        "chain": "base",
+        "amount": "1",
+        "asset": "usdc",
+        "dryRun": true,
+        "payer": "0x5aA50b403FC1Cebedd2c64d696Fe4A5f6E639ee5",
+        "payees": [
+          "0xBfD516F3D80eA26c83D25acDFD6fb781B4301794",
+          "0x26e15e0fd5a44c79f495e338fc5d0af75cd04912"
+        ],
+        "shares": [
+          50,
+          50
+        ],
+        "afterHours": 0.02
+      },
+      "status": 200,
+      "response": {
+        "template": "split_payment",
+        "shares": [
+          {
+            "share": 1,
+            "payee": "0xBfD516F3D80eA26c83D25acDFD6fb781B4301794",
+            "amount": "0.5",
+            "terms": "Share 1 of 2",
+            "termsHash": "0x09aa6043b5f51baef543414dbc1155504391de0d5af88c84bc3759574ad44d11",
+            "expiryHours": 72,
+            "expiresAt": 1798155656,
+            "feeUsd": 0
+          },
+          {
+            "share": 2,
+            "payee": "0x26e15e0fd5a44c79f495e338fc5d0af75cd04912",
+            "amount": "0.5",
+            "terms": "Share 2 of 2",
+            "termsHash": "0x01d366840fc9f30ec3088b14c6098b7be99c85a96a32addc641f2449dda1b136",
+            "expiryHours": 72,
+            "expiresAt": 1798155656,
+            "feeUsd": 0
+          }
+        ],
+        "termsHashDerivation": "Each share commits its own text, not the combined terms: termsHash = keccak256(UTF-8 of that share's \"terms\"), and \"terms\" is \"<your terms> - Share i of n\" (\"Share i of n\" alone when you gave none). Both are listed per share.",
+        "expiryHours": 72,
+        "steps": [
+          {
+            "name": "approve",
+            "transaction": {
+              "from": "0x5aA50b403FC1Cebedd2c64d696Fe4A5f6E639ee5",
+              "to": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
+              "value": "0",
+              "data": "0x095ea7b30000000000000000000000006d2497add067d06490b6d9ed2a1f80710b4ec404000000000000000000000000000000000000000000000000000000000007a120",
+              "function": "approve(address,uint256)",
+              "selector": "0x095ea7b3",
+              "abi": [
+                {
+                  "type": "function",
+                  "name": "approve",
+                  "stateMutability": "nonpayable",
+                  "inputs": [
+                    {
+                      "name": "spender",
+                      "type": "address"
+                    },
+                    {
+                      "name": "amount",
+                      "type": "uint256"
+                    }
+                  ],
+                  "outputs": [
+                    {
+                      "type": "bool"
+                    }
+                  ]
+                }
+              ],
+              "chainId": 8453
+            }
+          },
+          {
+            "name": "createAgreement",
+            "transaction": {
+              "from": "0x5aA50b403FC1Cebedd2c64d696Fe4A5f6E639ee5",
+              "to": "0x6d2497adD067d06490b6D9Ed2a1F80710b4Ec404",
+              "value": "0",
+              "data": "0x8952f925000000000000000000000000000000000000000000000000000000000000004000000000000000000000000000000000000000000000000000000000000001e0000000000000000000000000bfd516f3d80ea26c83d25acdfd6fb781b4301794000000000000000000000000833589fcd6edb6e08f4c7c32d4f71b54bda02913000000000000000000000000000000000000000000000000000000000007a120000000000000000000000000000000000000000000000000000000006b2dad8809aa6043b5f51baef543414dbc1155504391de0d5af88c84bc3759574ad44d1100000000000000000000000000000000000000000000000000000000000000c000000000000000000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000080000000000000000000000000000000000000000000000000000000006b29b95000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000006b29c71800000000000000000000000000000000000000000000000000000000000000600000000000000000000000000000000000000000000000000000000000000041ac18c3bd5e102c903a91f2a587bea241211c70c2a399c88764214aefffc6bec501a624e43752b51db41aaea2e29e09fef2fabd2891ac8ab1e587ed72c9d847c41b00000000000000000000000000000000000000000000000000000000000000",
+              "function": "createAgreement((address,address,uint256,uint64,bytes32,(uint8,address,bytes,uint256)[]),(uint256,uint64,bytes))",
+              "selector": "0x8952f925",
+              "abi": [
+                {
+                  "name": "createAgreement",
+                  "type": "function",
+                  "stateMutability": "payable",
+                  "inputs": [
+                    {
+                      "type": "tuple",
+                      "name": "p",
+                      "components": [
+                        {
+                          "type": "address",
+                          "name": "payee"
+                        },
+                        {
+                          "type": "address",
+                          "name": "asset"
+                        },
+                        {
+                          "type": "uint256",
+                          "name": "amount"
+                        },
+                        {
+                          "type": "uint64",
+                          "name": "expiry"
+                        },
+                        {
+                          "type": "bytes32",
+                          "name": "termsHash"
+                        },
+                        {
+                          "type": "tuple[]",
+                          "name": "conditions",
+                          "components": [
+                            {
+                              "type": "uint8",
+                              "name": "kind"
+                            },
+                            {
+                              "type": "address",
+                              "name": "target"
+                            },
+                            {
+                              "type": "bytes",
+                              "name": "data"
+                            },
+                            {
+                              "type": "uint256",
+                              "name": "value"
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "type": "tuple",
+                      "name": "q",
+                      "components": [
+                        {
+                          "type": "uint256",
+                          "name": "feeWei"
+                        },
+                        {
+                          "type": "uint64",
+                          "name": "expiry"
+                        },
+                        {
+                          "type": "bytes",
+                          "name": "sig"
+                        }
+                      ]
+                    }
+                  ],
+                  "outputs": [
+                    {
+                      "type": "uint256"
+                    }
+                  ]
+                }
+              ],
+              "chainId": 8453
+            }
+          },
+          {
+            "name": "approve",
+            "transaction": {
+              "from": "0x5aA50b403FC1Cebedd2c64d696Fe4A5f6E639ee5",
+              "to": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
+              "value": "0",
+              "data": "0x095ea7b30000000000000000000000006d2497add067d06490b6d9ed2a1f80710b4ec404000000000000000000000000000000000000000000000000000000000007a120",
+              "function": "approve(address,uint256)",
+              "selector": "0x095ea7b3",
+              "abi": [
+                {
+                  "type": "function",
+                  "name": "approve",
+                  "stateMutability": "nonpayable",
+                  "inputs": [
+                    {
+                      "name": "spender",
+                      "type": "address"
+                    },
+                    {
+                      "name": "amount",
+                      "type": "uint256"
+                    }
+                  ],
+                  "outputs": [
+                    {
+                      "type": "bool"
+                    }
+                  ]
+                }
+              ],
+              "chainId": 8453
+            }
+          },
+          {
+            "name": "createAgreement",
+            "transaction": {
+              "from": "0x5aA50b403FC1Cebedd2c64d696Fe4A5f6E639ee5",
+              "to": "0x6d2497adD067d06490b6D9Ed2a1F80710b4Ec404",
+              "value": "0",
+              "data": "0x8952f925000000000000000000000000000000000000000000000000000000000000004000000000000000000000000000000000000000000000000000000000000001e000000000000000000000000026e15e0fd5a44c79f495e338fc5d0af75cd04912000000000000000000000000833589fcd6edb6e08f4c7c32d4f71b54bda02913000000000000000000000000000000000000000000000000000000000007a120000000000000000000000000000000000000000000000000000000006b2dad8801d366840fc9f30ec3088b14c6098b7be99c85a96a32addc641f2449dda1b13600000000000000000000000000000000000000000000000000000000000000c000000000000000000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000080000000000000000000000000000000000000000000000000000000006b29b95000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000006b29c718000000000000000000000000000000000000000000000000000000000000006000000000000000000000000000000000000000000000000000000000000000416a327a0631bea487c660e51898e5582cbc5609ffbe546d92d0d0c4ddf7be1cec0450558c2b72252cf6dcfca9055f26507e2c961e2b252b11efad6d7b700c67f71c00000000000000000000000000000000000000000000000000000000000000",
+              "function": "createAgreement((address,address,uint256,uint64,bytes32,(uint8,address,bytes,uint256)[]),(uint256,uint64,bytes))",
+              "selector": "0x8952f925",
+              "abi": [
+                {
+                  "name": "createAgreement",
+                  "type": "function",
+                  "stateMutability": "payable",
+                  "inputs": [
+                    {
+                      "type": "tuple",
+                      "name": "p",
+                      "components": [
+                        {
+                          "type": "address",
+                          "name": "payee"
+                        },
+                        {
+                          "type": "address",
+                          "name": "asset"
+                        },
+                        {
+                          "type": "uint256",
+                          "name": "amount"
+                        },
+                        {
+                          "type": "uint64",
+                          "name": "expiry"
+                        },
+                        {
+                          "type": "bytes32",
+                          "name": "termsHash"
+                        },
+                        {
+                          "type": "tuple[]",
+                          "name": "conditions",
+                          "components": [
+                            {
+                              "type": "uint8",
+                              "name": "kind"
+                            },
+                            {
+                              "type": "address",
+                              "name": "target"
+                            },
+                            {
+                              "type": "bytes",
+                              "name": "data"
+                            },
+                            {
+                              "type": "uint256",
+                              "name": "value"
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "type": "tuple",
+                      "name": "q",
+                      "components": [
+                        {
+                          "type": "uint256",
+                          "name": "feeWei"
+                        },
+                        {
+                          "type": "uint64",
+                          "name": "expiry"
+                        },
+                        {
+                          "type": "bytes",
+                          "name": "sig"
+                        }
+                      ]
+                    }
+                  ],
+                  "outputs": [
+                    {
+                      "type": "uint256"
+                    }
+                  ]
+                }
+              ],
+              "chainId": 8453
+            }
+          }
+        ],
+        "next": "The full amount is locked now, split by shares. Send every step from the payer wallet, in order, within 1 hour. Each share can be released by anyone once the time has come.",
+        "dryRun": true,
+        "valid": true,
+        "ready": true,
+        "sideEffects": "none",
+        "wouldCreate": {
+          "kind": "template:split_payment",
+          "chain": "base",
+          "chainId": null,
+          "contract": null,
+          "fee": {
+            "usd": null,
+            "bps": null,
+            "nativeAmountRaw": null,
+            "takenFrom": "native coin, on top of the amount"
+          },
+          "arbiter": null,
+          "window": {
+            "quoteExpiresAt": null,
+            "expiresAt": null,
+            "deadline": null,
+            "validUntil": null,
+            "expiryHours": 72,
+            "durationSeconds": null,
+            "start": null
+          },
+          "signing": null,
+          "transactions": [
+            {
+              "name": "approve",
+              "transaction": {
+                "from": "0x5aA50b403FC1Cebedd2c64d696Fe4A5f6E639ee5",
+                "to": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
+                "value": "0",
+                "data": "0x095ea7b30000000000000000000000006d2497add067d06490b6d9ed2a1f80710b4ec404000000000000000000000000000000000000000000000000000000000007a120",
+                "function": "approve(address,uint256)",
+                "selector": "0x095ea7b3",
+                "abi": [
+                  {
+                    "type": "function",
+                    "name": "approve",
+                    "stateMutability": "nonpayable",
+                    "inputs": [
+                      {
+                        "name": "spender",
+                        "type": "address"
+                      },
+                      {
+                        "name": "amount",
+                        "type": "uint256"
+                      }
+                    ],
+                    "outputs": [
+                      {
+                        "type": "bool"
+                      }
+                    ]
+                  }
+                ],
+                "chainId": 8453
+              }
+            },
+            {
+              "name": "createAgreement",
+              "transaction": {
+                "from": "0x5aA50b403FC1Cebedd2c64d696Fe4A5f6E639ee5",
+                "to": "0x6d2497adD067d06490b6D9Ed2a1F80710b4Ec404",
+                "value": "0",
+                "data": "0x8952f925000000000000000000000000000000000000000000000000000000000000004000000000000000000000000000000000000000000000000000000000000001e0000000000000000000000000bfd516f3d80ea26c83d25acdfd6fb781b4301794000000000000000000000000833589fcd6edb6e08f4c7c32d4f71b54bda02913000000000000000000000000000000000000000000000000000000000007a120000000000000000000000000000000000000000000000000000000006b2dad8809aa6043b5f51baef543414dbc1155504391de0d5af88c84bc3759574ad44d1100000000000000000000000000000000000000000000000000000000000000c000000000000000000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000080000000000000000000000000000000000000000000000000000000006b29b95000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000006b29c71800000000000000000000000000000000000000000000000000000000000000600000000000000000000000000000000000000000000000000000000000000041ac18c3bd5e102c903a91f2a587bea241211c70c2a399c88764214aefffc6bec501a624e43752b51db41aaea2e29e09fef2fabd2891ac8ab1e587ed72c9d847c41b00000000000000000000000000000000000000000000000000000000000000",
+                "function": "createAgreement((address,address,uint256,uint64,bytes32,(uint8,address,bytes,uint256)[]),(uint256,uint64,bytes))",
+                "selector": "0x8952f925",
+                "abi": [
+                  {
+                    "name": "createAgreement",
+                    "type": "function",
+                    "stateMutability": "payable",
+                    "inputs": [
+                      {
+                        "type": "tuple",
+                        "name": "p",
+                        "components": [
+                          {
+                            "type": "address",
+                            "name": "payee"
+                          },
+                          {
+                            "type": "address",
+                            "name": "asset"
+                          },
+                          {
+                            "type": "uint256",
+                            "name": "amount"
+                          },
+                          {
+                            "type": "uint64",
+                            "name": "expiry"
+                          },
+                          {
+                            "type": "bytes32",
+                            "name": "termsHash"
+                          },
+                          {
+                            "type": "tuple[]",
+                            "name": "conditions",
+                            "components": [
+                              {
+                                "type": "uint8",
+                                "name": "kind"
+                              },
+                              {
+                                "type": "address",
+                                "name": "target"
+                              },
+                              {
+                                "type": "bytes",
+                                "name": "data"
+                              },
+                              {
+                                "type": "uint256",
+                                "name": "value"
+                              }
+                            ]
+                          }
+                        ]
+                      },
+                      {
+                        "type": "tuple",
+                        "name": "q",
+                        "components": [
+                          {
+                            "type": "uint256",
+                            "name": "feeWei"
+                          },
+                          {
+                            "type": "uint64",
+                            "name": "expiry"
+                          },
+                          {
+                            "type": "bytes",
+                            "name": "sig"
+                          }
+                        ]
+                      }
+                    ],
+                    "outputs": [
+                      {
+                        "type": "uint256"
+                      }
+                    ]
+                  }
+                ],
+                "chainId": 8453
+              }
+            },
+            {
+              "name": "approve",
+              "transaction": {
+                "from": "0x5aA50b403FC1Cebedd2c64d696Fe4A5f6E639ee5",
+                "to": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
+                "value": "0",
+                "data": "0x095ea7b30000000000000000000000006d2497add067d06490b6d9ed2a1f80710b4ec404000000000000000000000000000000000000000000000000000000000007a120",
+                "function": "approve(address,uint256)",
+                "selector": "0x095ea7b3",
+                "abi": [
+                  {
+                    "type": "function",
+                    "name": "approve",
+                    "stateMutability": "nonpayable",
+                    "inputs": [
+                      {
+                        "name": "spender",
+                        "type": "address"
+                      },
+                      {
+                        "name": "amount",
+                        "type": "uint256"
+                      }
+                    ],
+                    "outputs": [
+                      {
+                        "type": "bool"
+                      }
+                    ]
+                  }
+                ],
+                "chainId": 8453
+              }
+            },
+            {
+              "name": "createAgreement",
+              "transaction": {
+                "from": "0x5aA50b403FC1Cebedd2c64d696Fe4A5f6E639ee5",
+                "to": "0x6d2497adD067d06490b6D9Ed2a1F80710b4Ec404",
+                "value": "0",
+                "data": "0x8952f925000000000000000000000000000000000000000000000000000000000000004000000000000000000000000000000000000000000000000000000000000001e000000000000000000000000026e15e0fd5a44c79f495e338fc5d0af75cd04912000000000000000000000000833589fcd6edb6e08f4c7c32d4f71b54bda02913000000000000000000000000000000000000000000000000000000000007a120000000000000000000000000000000000000000000000000000000006b2dad8801d366840fc9f30ec3088b14c6098b7be99c85a96a32addc641f2449dda1b13600000000000000000000000000000000000000000000000000000000000000c000000000000000000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000080000000000000000000000000000000000000000000000000000000006b29b95000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000006b29c718000000000000000000000000000000000000000000000000000000000000006000000000000000000000000000000000000000000000000000000000000000416a327a0631bea487c660e51898e5582cbc5609ffbe546d92d0d0c4ddf7be1cec0450558c2b72252cf6dcfca9055f26507e2c961e2b252b11efad6d7b700c67f71c00000000000000000000000000000000000000000000000000000000000000",
+                "function": "createAgreement((address,address,uint256,uint64,bytes32,(uint8,address,bytes,uint256)[]),(uint256,uint64,bytes))",
+                "selector": "0x8952f925",
+                "abi": [
+                  {
+                    "name": "createAgreement",
+                    "type": "function",
+                    "stateMutability": "payable",
+                    "inputs": [
+                      {
+                        "type": "tuple",
+                        "name": "p",
+                        "components": [
+                          {
+                            "type": "address",
+                            "name": "payee"
+                          },
+                          {
+                            "type": "address",
+                            "name": "asset"
+                          },
+                          {
+                            "type": "uint256",
+                            "name": "amount"
+                          },
+                          {
+                            "type": "uint64",
+                            "name": "expiry"
+                          },
+                          {
+                            "type": "bytes32",
+                            "name": "termsHash"
+                          },
+                          {
+                            "type": "tuple[]",
+                            "name": "conditions",
+                            "components": [
+                              {
+                                "type": "uint8",
+                                "name": "kind"
+                              },
+                              {
+                                "type": "address",
+                                "name": "target"
+                              },
+                              {
+                                "type": "bytes",
+                                "name": "data"
+                              },
+                              {
+                                "type": "uint256",
+                                "name": "value"
+                              }
+                            ]
+                          }
+                        ]
+                      },
+                      {
+                        "type": "tuple",
+                        "name": "q",
+                        "components": [
+                          {
+                            "type": "uint256",
+                            "name": "feeWei"
+                          },
+                          {
+                            "type": "uint64",
+                            "name": "expiry"
+                          },
+                          {
+                            "type": "bytes",
+                            "name": "sig"
+                          }
+                        ]
+                      }
+                    ],
+                    "outputs": [
+                      {
+                        "type": "uint256"
+                      }
+                    ]
+                  }
+                ],
+                "chainId": 8453
+              }
+            }
+          ],
+          "simulated": {
+            "parts": [
+              {
+                "payee": "0xBfD516F3D80eA26c83D25acDFD6fb781B4301794",
+                "amount": "0.5",
+                "feeUsd": 0
+              },
+              {
+                "payee": "0x26e15e0fd5a44c79f495e338fc5d0af75cd04912",
+                "amount": "0.5",
+                "feeUsd": 0
+              }
+            ],
+            "release": "each part is released on its own condition",
+            "refund": "each part is refunded to the payer after its expiry",
+            "exact": true
+          },
+          "pending": [],
+          "failure": null
+        }
+      }
+    },
+    {
+      "n": 21,
+      "name": "dryrun_payer_jiro_payees_agent_third_signed_agent",
+      "method": "POST",
+      "path": "/api/v1/templates",
+      "at": "2026-12-21T23:40:57.406910+00:00",
+      "request": {
+        "template": "split_payment",
+        "chain": "base",
+        "amount": "1",
+        "asset": "usdc",
+        "dryRun": true,
+        "payer": "0xBfD516F3D80eA26c83D25acDFD6fb781B4301794",
+        "payees": [
+          "0x5aA50b403FC1Cebedd2c64d696Fe4A5f6E639ee5",
+          "0x26e15e0fd5a44c79f495e338fc5d0af75cd04912"
+        ],
+        "shares": [
+          70,
+          30
+        ],
+        "afterHours": 0.02
+      },
+      "status": 200,
+      "response": {
+        "template": "split_payment",
+        "shares": [
+          {
+            "share": 1,
+            "payee": "0x5aA50b403FC1Cebedd2c64d696Fe4A5f6E639ee5",
+            "amount": "0.7",
+            "terms": "Share 1 of 2",
+            "termsHash": "0x09aa6043b5f51baef543414dbc1155504391de0d5af88c84bc3759574ad44d11",
+            "expiryHours": 72,
+            "expiresAt": 1798155657,
+            "feeUsd": 0
+          },
+          {
+            "share": 2,
+            "payee": "0x26e15e0fd5a44c79f495e338fc5d0af75cd04912",
+            "amount": "0.3",
+            "terms": "Share 2 of 2",
+            "termsHash": "0x01d366840fc9f30ec3088b14c6098b7be99c85a96a32addc641f2449dda1b136",
+            "expiryHours": 72,
+            "expiresAt": 1798155658,
+            "feeUsd": 0
+          }
+        ],
+        "termsHashDerivation": "Each share commits its own text, not the combined terms: termsHash = keccak256(UTF-8 of that share's \"terms\"), and \"terms\" is \"<your terms> - Share i of n\" (\"Share i of n\" alone when you gave none). Both are listed per share.",
+        "expiryHours": 72,
+        "steps": [
+          {
+            "name": "approve",
+            "transaction": {
+              "from": "0xBfD516F3D80eA26c83D25acDFD6fb781B4301794",
+              "to": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
+              "value": "0",
+              "data": "0x095ea7b30000000000000000000000006d2497add067d06490b6d9ed2a1f80710b4ec40400000000000000000000000000000000000000000000000000000000000aae60",
+              "function": "approve(address,uint256)",
+              "selector": "0x095ea7b3",
+              "abi": [
+                {
+                  "type": "function",
+                  "name": "approve",
+                  "stateMutability": "nonpayable",
+                  "inputs": [
+                    {
+                      "name": "spender",
+                      "type": "address"
+                    },
+                    {
+                      "name": "amount",
+                      "type": "uint256"
+                    }
+                  ],
+                  "outputs": [
+                    {
+                      "type": "bool"
+                    }
+                  ]
+                }
+              ],
+              "chainId": 8453
+            }
+          },
+          {
+            "name": "createAgreement",
+            "transaction": {
+              "from": "0xBfD516F3D80eA26c83D25acDFD6fb781B4301794",
+              "to": "0x6d2497adD067d06490b6D9Ed2a1F80710b4Ec404",
+              "value": "0",
+              "data": "0x8952f925000000000000000000000000000000000000000000000000000000000000004000000000000000000000000000000000000000000000000000000000000001e00000000000000000000000005aa50b403fc1cebedd2c64d696fe4a5f6e639ee5000000000000000000000000833589fcd6edb6e08f4c7c32d4f71b54bda0291300000000000000000000000000000000000000000000000000000000000aae60000000000000000000000000000000000000000000000000000000006b2dad8909aa6043b5f51baef543414dbc1155504391de0d5af88c84bc3759574ad44d1100000000000000000000000000000000000000000000000000000000000000c000000000000000000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000080000000000000000000000000000000000000000000000000000000006b29b95100000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000006b29c71900000000000000000000000000000000000000000000000000000000000000600000000000000000000000000000000000000000000000000000000000000041542fecde0d2fdbfa6212f291cdd178f2e7f3e89480d2249bf4ec161225f05f392921b2a701ed739f88ce673537bd778f1a5f7d01943beeac944662785adcba081c00000000000000000000000000000000000000000000000000000000000000",
+              "function": "createAgreement((address,address,uint256,uint64,bytes32,(uint8,address,bytes,uint256)[]),(uint256,uint64,bytes))",
+              "selector": "0x8952f925",
+              "abi": [
+                {
+                  "name": "createAgreement",
+                  "type": "function",
+                  "stateMutability": "payable",
+                  "inputs": [
+                    {
+                      "type": "tuple",
+                      "name": "p",
+                      "components": [
+                        {
+                          "type": "address",
+                          "name": "payee"
+                        },
+                        {
+                          "type": "address",
+                          "name": "asset"
+                        },
+                        {
+                          "type": "uint256",
+                          "name": "amount"
+                        },
+                        {
+                          "type": "uint64",
+                          "name": "expiry"
+                        },
+                        {
+                          "type": "bytes32",
+                          "name": "termsHash"
+                        },
+                        {
+                          "type": "tuple[]",
+                          "name": "conditions",
+                          "components": [
+                            {
+                              "type": "uint8",
+                              "name": "kind"
+                            },
+                            {
+                              "type": "address",
+                              "name": "target"
+                            },
+                            {
+                              "type": "bytes",
+                              "name": "data"
+                            },
+                            {
+                              "type": "uint256",
+                              "name": "value"
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "type": "tuple",
+                      "name": "q",
+                      "components": [
+                        {
+                          "type": "uint256",
+                          "name": "feeWei"
+                        },
+                        {
+                          "type": "uint64",
+                          "name": "expiry"
+                        },
+                        {
+                          "type": "bytes",
+                          "name": "sig"
+                        }
+                      ]
+                    }
+                  ],
+                  "outputs": [
+                    {
+                      "type": "uint256"
+                    }
+                  ]
+                }
+              ],
+              "chainId": 8453
+            }
+          },
+          {
+            "name": "approve",
+            "transaction": {
+              "from": "0xBfD516F3D80eA26c83D25acDFD6fb781B4301794",
+              "to": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
+              "value": "0",
+              "data": "0x095ea7b30000000000000000000000006d2497add067d06490b6d9ed2a1f80710b4ec40400000000000000000000000000000000000000000000000000000000000493e0",
+              "function": "approve(address,uint256)",
+              "selector": "0x095ea7b3",
+              "abi": [
+                {
+                  "type": "function",
+                  "name": "approve",
+                  "stateMutability": "nonpayable",
+                  "inputs": [
+                    {
+                      "name": "spender",
+                      "type": "address"
+                    },
+                    {
+                      "name": "amount",
+                      "type": "uint256"
+                    }
+                  ],
+                  "outputs": [
+                    {
+                      "type": "bool"
+                    }
+                  ]
+                }
+              ],
+              "chainId": 8453
+            }
+          },
+          {
+            "name": "createAgreement",
+            "transaction": {
+              "from": "0xBfD516F3D80eA26c83D25acDFD6fb781B4301794",
+              "to": "0x6d2497adD067d06490b6D9Ed2a1F80710b4Ec404",
+              "value": "0",
+              "data": "0x8952f925000000000000000000000000000000000000000000000000000000000000004000000000000000000000000000000000000000000000000000000000000001e000000000000000000000000026e15e0fd5a44c79f495e338fc5d0af75cd04912000000000000000000000000833589fcd6edb6e08f4c7c32d4f71b54bda0291300000000000000000000000000000000000000000000000000000000000493e0000000000000000000000000000000000000000000000000000000006b2dad8a01d366840fc9f30ec3088b14c6098b7be99c85a96a32addc641f2449dda1b13600000000000000000000000000000000000000000000000000000000000000c000000000000000000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000080000000000000000000000000000000000000000000000000000000006b29b95200000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000006b29c71a000000000000000000000000000000000000000000000000000000000000006000000000000000000000000000000000000000000000000000000000000000417624885b097be3d810c45e80a238c30a437e8ba774f3aa29d971274a5982397a1fddc05b3b064ffd804337deb29e068268b411755bde9c26de1e884c929f5da51c00000000000000000000000000000000000000000000000000000000000000",
+              "function": "createAgreement((address,address,uint256,uint64,bytes32,(uint8,address,bytes,uint256)[]),(uint256,uint64,bytes))",
+              "selector": "0x8952f925",
+              "abi": [
+                {
+                  "name": "createAgreement",
+                  "type": "function",
+                  "stateMutability": "payable",
+                  "inputs": [
+                    {
+                      "type": "tuple",
+                      "name": "p",
+                      "components": [
+                        {
+                          "type": "address",
+                          "name": "payee"
+                        },
+                        {
+                          "type": "address",
+                          "name": "asset"
+                        },
+                        {
+                          "type": "uint256",
+                          "name": "amount"
+                        },
+                        {
+                          "type": "uint64",
+                          "name": "expiry"
+                        },
+                        {
+                          "type": "bytes32",
+                          "name": "termsHash"
+                        },
+                        {
+                          "type": "tuple[]",
+                          "name": "conditions",
+                          "components": [
+                            {
+                              "type": "uint8",
+                              "name": "kind"
+                            },
+                            {
+                              "type": "address",
+                              "name": "target"
+                            },
+                            {
+                              "type": "bytes",
+                              "name": "data"
+                            },
+                            {
+                              "type": "uint256",
+                              "name": "value"
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "type": "tuple",
+                      "name": "q",
+                      "components": [
+                        {
+                          "type": "uint256",
+                          "name": "feeWei"
+                        },
+                        {
+                          "type": "uint64",
+                          "name": "expiry"
+                        },
+                        {
+                          "type": "bytes",
+                          "name": "sig"
+                        }
+                      ]
+                    }
+                  ],
+                  "outputs": [
+                    {
+                      "type": "uint256"
+                    }
+                  ]
+                }
+              ],
+              "chainId": 8453
+            }
+          }
+        ],
+        "next": "The full amount is locked now, split by shares. Send every step from the payer wallet, in order, within 1 hour. Each share can be released by anyone once the time has come.",
+        "dryRun": true,
+        "valid": true,
+        "ready": true,
+        "sideEffects": "none",
+        "wouldCreate": {
+          "kind": "template:split_payment",
+          "chain": "base",
+          "chainId": null,
+          "contract": null,
+          "fee": {
+            "usd": null,
+            "bps": null,
+            "nativeAmountRaw": null,
+            "takenFrom": "native coin, on top of the amount"
+          },
+          "arbiter": null,
+          "window": {
+            "quoteExpiresAt": null,
+            "expiresAt": null,
+            "deadline": null,
+            "validUntil": null,
+            "expiryHours": 72,
+            "durationSeconds": null,
+            "start": null
+          },
+          "signing": null,
+          "transactions": [
+            {
+              "name": "approve",
+              "transaction": {
+                "from": "0xBfD516F3D80eA26c83D25acDFD6fb781B4301794",
+                "to": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
+                "value": "0",
+                "data": "0x095ea7b30000000000000000000000006d2497add067d06490b6d9ed2a1f80710b4ec40400000000000000000000000000000000000000000000000000000000000aae60",
+                "function": "approve(address,uint256)",
+                "selector": "0x095ea7b3",
+                "abi": [
+                  {
+                    "type": "function",
+                    "name": "approve",
+                    "stateMutability": "nonpayable",
+                    "inputs": [
+                      {
+                        "name": "spender",
+                        "type": "address"
+                      },
+                      {
+                        "name": "amount",
+                        "type": "uint256"
+                      }
+                    ],
+                    "outputs": [
+                      {
+                        "type": "bool"
+                      }
+                    ]
+                  }
+                ],
+                "chainId": 8453
+              }
+            },
+            {
+              "name": "createAgreement",
+              "transaction": {
+                "from": "0xBfD516F3D80eA26c83D25acDFD6fb781B4301794",
+                "to": "0x6d2497adD067d06490b6D9Ed2a1F80710b4Ec404",
+                "value": "0",
+                "data": "0x8952f925000000000000000000000000000000000000000000000000000000000000004000000000000000000000000000000000000000000000000000000000000001e00000000000000000000000005aa50b403fc1cebedd2c64d696fe4a5f6e639ee5000000000000000000000000833589fcd6edb6e08f4c7c32d4f71b54bda0291300000000000000000000000000000000000000000000000000000000000aae60000000000000000000000000000000000000000000000000000000006b2dad8909aa6043b5f51baef543414dbc1155504391de0d5af88c84bc3759574ad44d1100000000000000000000000000000000000000000000000000000000000000c000000000000000000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000080000000000000000000000000000000000000000000000000000000006b29b95100000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000006b29c71900000000000000000000000000000000000000000000000000000000000000600000000000000000000000000000000000000000000000000000000000000041542fecde0d2fdbfa6212f291cdd178f2e7f3e89480d2249bf4ec161225f05f392921b2a701ed739f88ce673537bd778f1a5f7d01943beeac944662785adcba081c00000000000000000000000000000000000000000000000000000000000000",
+                "function": "createAgreement((address,address,uint256,uint64,bytes32,(uint8,address,bytes,uint256)[]),(uint256,uint64,bytes))",
+                "selector": "0x8952f925",
+                "abi": [
+                  {
+                    "name": "createAgreement",
+                    "type": "function",
+                    "stateMutability": "payable",
+                    "inputs": [
+                      {
+                        "type": "tuple",
+                        "name": "p",
+                        "components": [
+                          {
+                            "type": "address",
+                            "name": "payee"
+                          },
+                          {
+                            "type": "address",
+                            "name": "asset"
+                          },
+                          {
+                            "type": "uint256",
+                            "name": "amount"
+                          },
+                          {
+                            "type": "uint64",
+                            "name": "expiry"
+                          },
+                          {
+                            "type": "bytes32",
+                            "name": "termsHash"
+                          },
+                          {
+                            "type": "tuple[]",
+                            "name": "conditions",
+                            "components": [
+                              {
+                                "type": "uint8",
+                                "name": "kind"
+                              },
+                              {
+                                "type": "address",
+                                "name": "target"
+                              },
+                              {
+                                "type": "bytes",
+                                "name": "data"
+                              },
+                              {
+                                "type": "uint256",
+                                "name": "value"
+                              }
+                            ]
+                          }
+                        ]
+                      },
+                      {
+                        "type": "tuple",
+                        "name": "q",
+                        "components": [
+                          {
+                            "type": "uint256",
+                            "name": "feeWei"
+                          },
+                          {
+                            "type": "uint64",
+                            "name": "expiry"
+                          },
+                          {
+                            "type": "bytes",
+                            "name": "sig"
+                          }
+                        ]
+                      }
+                    ],
+                    "outputs": [
+                      {
+                        "type": "uint256"
+                      }
+                    ]
+                  }
+                ],
+                "chainId": 8453
+              }
+            },
+            {
+              "name": "approve",
+              "transaction": {
+                "from": "0xBfD516F3D80eA26c83D25acDFD6fb781B4301794",
+                "to": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
+                "value": "0",
+                "data": "0x095ea7b30000000000000000000000006d2497add067d06490b6d9ed2a1f80710b4ec40400000000000000000000000000000000000000000000000000000000000493e0",
+                "function": "approve(address,uint256)",
+                "selector": "0x095ea7b3",
+                "abi": [
+                  {
+                    "type": "function",
+                    "name": "approve",
+                    "stateMutability": "nonpayable",
+                    "inputs": [
+                      {
+                        "name": "spender",
+                        "type": "address"
+                      },
+                      {
+                        "name": "amount",
+                        "type": "uint256"
+                      }
+                    ],
+                    "outputs": [
+                      {
+                        "type": "bool"
+                      }
+                    ]
+                  }
+                ],
+                "chainId": 8453
+              }
+            },
+            {
+              "name": "createAgreement",
+              "transaction": {
+                "from": "0xBfD516F3D80eA26c83D25acDFD6fb781B4301794",
+                "to": "0x6d2497adD067d06490b6D9Ed2a1F80710b4Ec404",
+                "value": "0",
+                "data": "0x8952f925000000000000000000000000000000000000000000000000000000000000004000000000000000000000000000000000000000000000000000000000000001e000000000000000000000000026e15e0fd5a44c79f495e338fc5d0af75cd04912000000000000000000000000833589fcd6edb6e08f4c7c32d4f71b54bda0291300000000000000000000000000000000000000000000000000000000000493e0000000000000000000000000000000000000000000000000000000006b2dad8a01d366840fc9f30ec3088b14c6098b7be99c85a96a32addc641f2449dda1b13600000000000000000000000000000000000000000000000000000000000000c000000000000000000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000080000000000000000000000000000000000000000000000000000000006b29b95200000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000006b29c71a000000000000000000000000000000000000000000000000000000000000006000000000000000000000000000000000000000000000000000000000000000417624885b097be3d810c45e80a238c30a437e8ba774f3aa29d971274a5982397a1fddc05b3b064ffd804337deb29e068268b411755bde9c26de1e884c929f5da51c00000000000000000000000000000000000000000000000000000000000000",
+                "function": "createAgreement((address,address,uint256,uint64,bytes32,(uint8,address,bytes,uint256)[]),(uint256,uint64,bytes))",
+                "selector": "0x8952f925",
+                "abi": [
+                  {
+                    "name": "createAgreement",
+                    "type": "function",
+                    "stateMutability": "payable",
+                    "inputs": [
+                      {
+                        "type": "tuple",
+                        "name": "p",
+                        "components": [
+                          {
+                            "type": "address",
+                            "name": "payee"
+                          },
+                          {
+                            "type": "address",
+                            "name": "asset"
+                          },
+                          {
+                            "type": "uint256",
+                            "name": "amount"
+                          },
+                          {
+                            "type": "uint64",
+                            "name": "expiry"
+                          },
+                          {
+                            "type": "bytes32",
+                            "name": "termsHash"
+                          },
+                          {
+                            "type": "tuple[]",
+                            "name": "conditions",
+                            "components": [
+                              {
+                                "type": "uint8",
+                                "name": "kind"
+                              },
+                              {
+                                "type": "address",
+                                "name": "target"
+                              },
+                              {
+                                "type": "bytes",
+                                "name": "data"
+                              },
+                              {
+                                "type": "uint256",
+                                "name": "value"
+                              }
+                            ]
+                          }
+                        ]
+                      },
+                      {
+                        "type": "tuple",
+                        "name": "q",
+                        "components": [
+                          {
+                            "type": "uint256",
+                            "name": "feeWei"
+                          },
+                          {
+                            "type": "uint64",
+                            "name": "expiry"
+                          },
+                          {
+                            "type": "bytes",
+                            "name": "sig"
+                          }
+                        ]
+                      }
+                    ],
+                    "outputs": [
+                      {
+                        "type": "uint256"
+                      }
+                    ]
+                  }
+                ],
+                "chainId": 8453
+              }
+            }
+          ],
+          "simulated": {
+            "parts": [
+              {
+                "payee": "0x5aA50b403FC1Cebedd2c64d696Fe4A5f6E639ee5",
+                "amount": "0.7",
+                "feeUsd": 0
+              },
+              {
+                "payee": "0x26e15e0fd5a44c79f495e338fc5d0af75cd04912",
+                "amount": "0.3",
+                "feeUsd": 0
+              }
+            ],
+            "release": "each part is released on its own condition",
+            "refund": "each part is refunded to the payer after its expiry",
+            "exact": true
+          },
+          "pending": [],
+          "failure": null
+        }
+      }
+    },
+    {
+      "n": 22,
+      "name": "fail_shares_sum_90_real_wallets",
+      "method": "POST",
+      "path": "/api/v1/templates",
+      "at": "2026-12-21T23:40:58.384823+00:00",
+      "request": {
+        "template": "split_payment",
+        "chain": "base",
+        "amount": "1",
+        "asset": "usdc",
+        "dryRun": true,
+        "payer": "0x5aA50b403FC1Cebedd2c64d696Fe4A5f6E639ee5",
+        "payees": [
+          "0xBfD516F3D80eA26c83D25acDFD6fb781B4301794",
+          "0x26e15e0fd5a44c79f495e338fc5d0af75cd04912"
+        ],
+        "shares": [
+          70,
+          20
+        ],
+        "afterHours": 0.02
+      },
+      "status": 200,
+      "response": {
+        "template": "split_payment",
+        "shares": [
+          {
+            "share": 1,
+            "payee": "0xBfD516F3D80eA26c83D25acDFD6fb781B4301794",
+            "amount": "0.777778",
+            "terms": "Share 1 of 2",
+            "termsHash": "0x09aa6043b5f51baef543414dbc1155504391de0d5af88c84bc3759574ad44d11",
+            "expiryHours": 72,
+            "expiresAt": 1798155658,
+            "feeUsd": 0
+          },
+          {
+            "share": 2,
+            "payee": "0x26e15e0fd5a44c79f495e338fc5d0af75cd04912",
+            "amount": "0.222222",
+            "terms": "Share 2 of 2",
+            "termsHash": "0x01d366840fc9f30ec3088b14c6098b7be99c85a96a32addc641f2449dda1b136",
+            "expiryHours": 72,
+            "expiresAt": 1798155659,
+            "feeUsd": 0
+          }
+        ],
+        "termsHashDerivation": "Each share commits its own text, not the combined terms: termsHash = keccak256(UTF-8 of that share's \"terms\"), and \"terms\" is \"<your terms> - Share i of n\" (\"Share i of n\" alone when you gave none). Both are listed per share.",
+        "expiryHours": 72,
+        "steps": [
+          {
+            "name": "approve",
+            "transaction": {
+              "from": "0x5aA50b403FC1Cebedd2c64d696Fe4A5f6E639ee5",
+              "to": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
+              "value": "0",
+              "data": "0x095ea7b30000000000000000000000006d2497add067d06490b6d9ed2a1f80710b4ec40400000000000000000000000000000000000000000000000000000000000bde32",
+              "function": "approve(address,uint256)",
+              "selector": "0x095ea7b3",
+              "abi": [
+                {
+                  "type": "function",
+                  "name": "approve",
+                  "stateMutability": "nonpayable",
+                  "inputs": [
+                    {
+                      "name": "spender",
+                      "type": "address"
+                    },
+                    {
+                      "name": "amount",
+                      "type": "uint256"
+                    }
+                  ],
+                  "outputs": [
+                    {
+                      "type": "bool"
+                    }
+                  ]
+                }
+              ],
+              "chainId": 8453
+            }
+          },
+          {
+            "name": "createAgreement",
+            "transaction": {
+              "from": "0x5aA50b403FC1Cebedd2c64d696Fe4A5f6E639ee5",
+              "to": "0x6d2497adD067d06490b6D9Ed2a1F80710b4Ec404",
+              "value": "0",
+              "data": "0x8952f925000000000000000000000000000000000000000000000000000000000000004000000000000000000000000000000000000000000000000000000000000001e0000000000000000000000000bfd516f3d80ea26c83d25acdfd6fb781b4301794000000000000000000000000833589fcd6edb6e08f4c7c32d4f71b54bda0291300000000000000000000000000000000000000000000000000000000000bde32000000000000000000000000000000000000000000000000000000006b2dad8a09aa6043b5f51baef543414dbc1155504391de0d5af88c84bc3759574ad44d1100000000000000000000000000000000000000000000000000000000000000c000000000000000000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000080000000000000000000000000000000000000000000000000000000006b29b95200000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000006b29c71a00000000000000000000000000000000000000000000000000000000000000600000000000000000000000000000000000000000000000000000000000000041962b29c02f8c2655f01f3950ea880409a5e0a35cf0fdb339ffe08a3589761bb94ae1ea2641d857cfa1f92eddfd7c056b9eee128b750b5fc6c7538e5d5e726b591c00000000000000000000000000000000000000000000000000000000000000",
+              "function": "createAgreement((address,address,uint256,uint64,bytes32,(uint8,address,bytes,uint256)[]),(uint256,uint64,bytes))",
+              "selector": "0x8952f925",
+              "abi": [
+                {
+                  "name": "createAgreement",
+                  "type": "function",
+                  "stateMutability": "payable",
+                  "inputs": [
+                    {
+                      "type": "tuple",
+                      "name": "p",
+                      "components": [
+                        {
+                          "type": "address",
+                          "name": "payee"
+                        },
+                        {
+                          "type": "address",
+                          "name": "asset"
+                        },
+                        {
+                          "type": "uint256",
+                          "name": "amount"
+                        },
+                        {
+                          "type": "uint64",
+                          "name": "expiry"
+                        },
+                        {
+                          "type": "bytes32",
+                          "name": "termsHash"
+                        },
+                        {
+                          "type": "tuple[]",
+                          "name": "conditions",
+                          "components": [
+                            {
+                              "type": "uint8",
+                              "name": "kind"
+                            },
+                            {
+                              "type": "address",
+                              "name": "target"
+                            },
+                            {
+                              "type": "bytes",
+                              "name": "data"
+                            },
+                            {
+                              "type": "uint256",
+                              "name": "value"
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "type": "tuple",
+                      "name": "q",
+                      "components": [
+                        {
+                          "type": "uint256",
+                          "name": "feeWei"
+                        },
+                        {
+                          "type": "uint64",
+                          "name": "expiry"
+                        },
+                        {
+                          "type": "bytes",
+                          "name": "sig"
+                        }
+                      ]
+                    }
+                  ],
+                  "outputs": [
+                    {
+                      "type": "uint256"
+                    }
+                  ]
+                }
+              ],
+              "chainId": 8453
+            }
+          },
+          {
+            "name": "approve",
+            "transaction": {
+              "from": "0x5aA50b403FC1Cebedd2c64d696Fe4A5f6E639ee5",
+              "to": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
+              "value": "0",
+              "data": "0x095ea7b30000000000000000000000006d2497add067d06490b6d9ed2a1f80710b4ec404000000000000000000000000000000000000000000000000000000000003640e",
+              "function": "approve(address,uint256)",
+              "selector": "0x095ea7b3",
+              "abi": [
+                {
+                  "type": "function",
+                  "name": "approve",
+                  "stateMutability": "nonpayable",
+                  "inputs": [
+                    {
+                      "name": "spender",
+                      "type": "address"
+                    },
+                    {
+                      "name": "amount",
+                      "type": "uint256"
+                    }
+                  ],
+                  "outputs": [
+                    {
+                      "type": "bool"
+                    }
+                  ]
+                }
+              ],
+              "chainId": 8453
+            }
+          },
+          {
+            "name": "createAgreement",
+            "transaction": {
+              "from": "0x5aA50b403FC1Cebedd2c64d696Fe4A5f6E639ee5",
+              "to": "0x6d2497adD067d06490b6D9Ed2a1F80710b4Ec404",
+              "value": "0",
+              "data": "0x8952f925000000000000000000000000000000000000000000000000000000000000004000000000000000000000000000000000000000000000000000000000000001e000000000000000000000000026e15e0fd5a44c79f495e338fc5d0af75cd04912000000000000000000000000833589fcd6edb6e08f4c7c32d4f71b54bda02913000000000000000000000000000000000000000000000000000000000003640e000000000000000000000000000000000000000000000000000000006b2dad8b01d366840fc9f30ec3088b14c6098b7be99c85a96a32addc641f2449dda1b13600000000000000000000000000000000000000000000000000000000000000c000000000000000000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000080000000000000000000000000000000000000000000000000000000006b29b95300000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000006b29c71b00000000000000000000000000000000000000000000000000000000000000600000000000000000000000000000000000000000000000000000000000000041248e80cb94af63842870ec3010a0c88438b66f28c0a2fac386186621fa8cb1404313425e6827ed304633c2677fd89abed6859130093256999b921e340d07d7b31c00000000000000000000000000000000000000000000000000000000000000",
+              "function": "createAgreement((address,address,uint256,uint64,bytes32,(uint8,address,bytes,uint256)[]),(uint256,uint64,bytes))",
+              "selector": "0x8952f925",
+              "abi": [
+                {
+                  "name": "createAgreement",
+                  "type": "function",
+                  "stateMutability": "payable",
+                  "inputs": [
+                    {
+                      "type": "tuple",
+                      "name": "p",
+                      "components": [
+                        {
+                          "type": "address",
+                          "name": "payee"
+                        },
+                        {
+                          "type": "address",
+                          "name": "asset"
+                        },
+                        {
+                          "type": "uint256",
+                          "name": "amount"
+                        },
+                        {
+                          "type": "uint64",
+                          "name": "expiry"
+                        },
+                        {
+                          "type": "bytes32",
+                          "name": "termsHash"
+                        },
+                        {
+                          "type": "tuple[]",
+                          "name": "conditions",
+                          "components": [
+                            {
+                              "type": "uint8",
+                              "name": "kind"
+                            },
+                            {
+                              "type": "address",
+                              "name": "target"
+                            },
+                            {
+                              "type": "bytes",
+                              "name": "data"
+                            },
+                            {
+                              "type": "uint256",
+                              "name": "value"
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "type": "tuple",
+                      "name": "q",
+                      "components": [
+                        {
+                          "type": "uint256",
+                          "name": "feeWei"
+                        },
+                        {
+                          "type": "uint64",
+                          "name": "expiry"
+                        },
+                        {
+                          "type": "bytes",
+                          "name": "sig"
+                        }
+                      ]
+                    }
+                  ],
+                  "outputs": [
+                    {
+                      "type": "uint256"
+                    }
+                  ]
+                }
+              ],
+              "chainId": 8453
+            }
+          }
+        ],
+        "next": "The full amount is locked now, split by shares. Send every step from the payer wallet, in order, within 1 hour. Each share can be released by anyone once the time has come.",
+        "dryRun": true,
+        "valid": true,
+        "ready": true,
+        "sideEffects": "none",
+        "wouldCreate": {
+          "kind": "template:split_payment",
+          "chain": "base",
+          "chainId": null,
+          "contract": null,
+          "fee": {
+            "usd": null,
+            "bps": null,
+            "nativeAmountRaw": null,
+            "takenFrom": "native coin, on top of the amount"
+          },
+          "arbiter": null,
+          "window": {
+            "quoteExpiresAt": null,
+            "expiresAt": null,
+            "deadline": null,
+            "validUntil": null,
+            "expiryHours": 72,
+            "durationSeconds": null,
+            "start": null
+          },
+          "signing": null,
+          "transactions": [
+            {
+              "name": "approve",
+              "transaction": {
+                "from": "0x5aA50b403FC1Cebedd2c64d696Fe4A5f6E639ee5",
+                "to": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
+                "value": "0",
+                "data": "0x095ea7b30000000000000000000000006d2497add067d06490b6d9ed2a1f80710b4ec40400000000000000000000000000000000000000000000000000000000000bde32",
+                "function": "approve(address,uint256)",
+                "selector": "0x095ea7b3",
+                "abi": [
+                  {
+                    "type": "function",
+                    "name": "approve",
+                    "stateMutability": "nonpayable",
+                    "inputs": [
+                      {
+                        "name": "spender",
+                        "type": "address"
+                      },
+                      {
+                        "name": "amount",
+                        "type": "uint256"
+                      }
+                    ],
+                    "outputs": [
+                      {
+                        "type": "bool"
+                      }
+                    ]
+                  }
+                ],
+                "chainId": 8453
+              }
+            },
+            {
+              "name": "createAgreement",
+              "transaction": {
+                "from": "0x5aA50b403FC1Cebedd2c64d696Fe4A5f6E639ee5",
+                "to": "0x6d2497adD067d06490b6D9Ed2a1F80710b4Ec404",
+                "value": "0",
+                "data": "0x8952f925000000000000000000000000000000000000000000000000000000000000004000000000000000000000000000000000000000000000000000000000000001e0000000000000000000000000bfd516f3d80ea26c83d25acdfd6fb781b4301794000000000000000000000000833589fcd6edb6e08f4c7c32d4f71b54bda0291300000000000000000000000000000000000000000000000000000000000bde32000000000000000000000000000000000000000000000000000000006b2dad8a09aa6043b5f51baef543414dbc1155504391de0d5af88c84bc3759574ad44d1100000000000000000000000000000000000000000000000000000000000000c000000000000000000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000080000000000000000000000000000000000000000000000000000000006b29b95200000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000006b29c71a00000000000000000000000000000000000000000000000000000000000000600000000000000000000000000000000000000000000000000000000000000041962b29c02f8c2655f01f3950ea880409a5e0a35cf0fdb339ffe08a3589761bb94ae1ea2641d857cfa1f92eddfd7c056b9eee128b750b5fc6c7538e5d5e726b591c00000000000000000000000000000000000000000000000000000000000000",
+                "function": "createAgreement((address,address,uint256,uint64,bytes32,(uint8,address,bytes,uint256)[]),(uint256,uint64,bytes))",
+                "selector": "0x8952f925",
+                "abi": [
+                  {
+                    "name": "createAgreement",
+                    "type": "function",
+                    "stateMutability": "payable",
+                    "inputs": [
+                      {
+                        "type": "tuple",
+                        "name": "p",
+                        "components": [
+                          {
+                            "type": "address",
+                            "name": "payee"
+                          },
+                          {
+                            "type": "address",
+                            "name": "asset"
+                          },
+                          {
+                            "type": "uint256",
+                            "name": "amount"
+                          },
+                          {
+                            "type": "uint64",
+                            "name": "expiry"
+                          },
+                          {
+                            "type": "bytes32",
+                            "name": "termsHash"
+                          },
+                          {
+                            "type": "tuple[]",
+                            "name": "conditions",
+                            "components": [
+                              {
+                                "type": "uint8",
+                                "name": "kind"
+                              },
+                              {
+                                "type": "address",
+                                "name": "target"
+                              },
+                              {
+                                "type": "bytes",
+                                "name": "data"
+                              },
+                              {
+                                "type": "uint256",
+                                "name": "value"
+                              }
+                            ]
+                          }
+                        ]
+                      },
+                      {
+                        "type": "tuple",
+                        "name": "q",
+                        "components": [
+                          {
+                            "type": "uint256",
+                            "name": "feeWei"
+                          },
+                          {
+                            "type": "uint64",
+                            "name": "expiry"
+                          },
+                          {
+                            "type": "bytes",
+                            "name": "sig"
+                          }
+                        ]
+                      }
+                    ],
+                    "outputs": [
+                      {
+                        "type": "uint256"
+                      }
+                    ]
+                  }
+                ],
+                "chainId": 8453
+              }
+            },
+            {
+              "name": "approve",
+              "transaction": {
+                "from": "0x5aA50b403FC1Cebedd2c64d696Fe4A5f6E639ee5",
+                "to": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
+                "value": "0",
+                "data": "0x095ea7b30000000000000000000000006d2497add067d06490b6d9ed2a1f80710b4ec404000000000000000000000000000000000000000000000000000000000003640e",
+                "function": "approve(address,uint256)",
+                "selector": "0x095ea7b3",
+                "abi": [
+                  {
+                    "type": "function",
+                    "name": "approve",
+                    "stateMutability": "nonpayable",
+                    "inputs": [
+                      {
+                        "name": "spender",
+                        "type": "address"
+                      },
+                      {
+                        "name": "amount",
+                        "type": "uint256"
+                      }
+                    ],
+                    "outputs": [
+                      {
+                        "type": "bool"
+                      }
+                    ]
+                  }
+                ],
+                "chainId": 8453
+              }
+            },
+            {
+              "name": "createAgreement",
+              "transaction": {
+                "from": "0x5aA50b403FC1Cebedd2c64d696Fe4A5f6E639ee5",
+                "to": "0x6d2497adD067d06490b6D9Ed2a1F80710b4Ec404",
+                "value": "0",
+                "data": "0x8952f925000000000000000000000000000000000000000000000000000000000000004000000000000000000000000000000000000000000000000000000000000001e000000000000000000000000026e15e0fd5a44c79f495e338fc5d0af75cd04912000000000000000000000000833589fcd6edb6e08f4c7c32d4f71b54bda02913000000000000000000000000000000000000000000000000000000000003640e000000000000000000000000000000000000000000000000000000006b2dad8b01d366840fc9f30ec3088b14c6098b7be99c85a96a32addc641f2449dda1b13600000000000000000000000000000000000000000000000000000000000000c000000000000000000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000080000000000000000000000000000000000000000000000000000000006b29b95300000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000006b29c71b00000000000000000000000000000000000000000000000000000000000000600000000000000000000000000000000000000000000000000000000000000041248e80cb94af63842870ec3010a0c88438b66f28c0a2fac386186621fa8cb1404313425e6827ed304633c2677fd89abed6859130093256999b921e340d07d7b31c00000000000000000000000000000000000000000000000000000000000000",
+                "function": "createAgreement((address,address,uint256,uint64,bytes32,(uint8,address,bytes,uint256)[]),(uint256,uint64,bytes))",
+                "selector": "0x8952f925",
+                "abi": [
+                  {
+                    "name": "createAgreement",
+                    "type": "function",
+                    "stateMutability": "payable",
+                    "inputs": [
+                      {
+                        "type": "tuple",
+                        "name": "p",
+                        "components": [
+                          {
+                            "type": "address",
+                            "name": "payee"
+                          },
+                          {
+                            "type": "address",
+                            "name": "asset"
+                          },
+                          {
+                            "type": "uint256",
+                            "name": "amount"
+                          },
+                          {
+                            "type": "uint64",
+                            "name": "expiry"
+                          },
+                          {
+                            "type": "bytes32",
+                            "name": "termsHash"
+                          },
+                          {
+                            "type": "tuple[]",
+                            "name": "conditions",
+                            "components": [
+                              {
+                                "type": "uint8",
+                                "name": "kind"
+                              },
+                              {
+                                "type": "address",
+                                "name": "target"
+                              },
+                              {
+                                "type": "bytes",
+                                "name": "data"
+                              },
+                              {
+                                "type": "uint256",
+                                "name": "value"
+                              }
+                            ]
+                          }
+                        ]
+                      },
+                      {
+                        "type": "tuple",
+                        "name": "q",
+                        "components": [
+                          {
+                            "type": "uint256",
+                            "name": "feeWei"
+                          },
+                          {
+                            "type": "uint64",
+                            "name": "expiry"
+                          },
+                          {
+                            "type": "bytes",
+                            "name": "sig"
+                          }
+                        ]
+                      }
+                    ],
+                    "outputs": [
+                      {
+                        "type": "uint256"
+                      }
+                    ]
+                  }
+                ],
+                "chainId": 8453
+              }
+            }
+          ],
+          "simulated": {
+            "parts": [
+              {
+                "payee": "0xBfD516F3D80eA26c83D25acDFD6fb781B4301794",
+                "amount": "0.777778",
+                "feeUsd": 0
+              },
+              {
+                "payee": "0x26e15e0fd5a44c79f495e338fc5d0af75cd04912",
+                "amount": "0.222222",
+                "feeUsd": 0
+              }
+            ],
+            "release": "each part is released on its own condition",
+            "refund": "each part is refunded to the payer after its expiry",
+            "exact": true
+          },
+          "pending": [],
+          "failure": null
+        }
+      }
+    },
+    {
+      "n": 23,
+      "name": "fail_amount_0.01_real_wallets",
+      "method": "POST",
+      "path": "/api/v1/templates",
+      "at": "2026-12-21T23:40:59.430370+00:00",
+      "request": {
+        "template": "split_payment",
+        "chain": "base",
+        "amount": "0.01",
+        "asset": "usdc",
+        "dryRun": true,
+        "payer": "0x5aA50b403FC1Cebedd2c64d696Fe4A5f6E639ee5",
+        "payees": [
+          "0xBfD516F3D80eA26c83D25acDFD6fb781B4301794",
+          "0x26e15e0fd5a44c79f495e338fc5d0af75cd04912"
+        ],
+        "shares": [
+          50,
+          50
+        ],
+        "afterHours": 0.02
+      },
+      "status": 200,
+      "response": {
+        "template": "split_payment",
+        "shares": [
+          {
+            "share": 1,
+            "payee": "0xBfD516F3D80eA26c83D25acDFD6fb781B4301794",
+            "amount": "0.005",
+            "terms": "Share 1 of 2",
+            "termsHash": "0x09aa6043b5f51baef543414dbc1155504391de0d5af88c84bc3759574ad44d11",
+            "expiryHours": 72,
+            "expiresAt": 1798155659,
+            "feeUsd": 0
+          },
+          {
+            "share": 2,
+            "payee": "0x26e15e0fd5a44c79f495e338fc5d0af75cd04912",
+            "amount": "0.005",
+            "terms": "Share 2 of 2",
+            "termsHash": "0x01d366840fc9f30ec3088b14c6098b7be99c85a96a32addc641f2449dda1b136",
+            "expiryHours": 72,
+            "expiresAt": 1798155660,
+            "feeUsd": 0
+          }
+        ],
+        "termsHashDerivation": "Each share commits its own text, not the combined terms: termsHash = keccak256(UTF-8 of that share's \"terms\"), and \"terms\" is \"<your terms> - Share i of n\" (\"Share i of n\" alone when you gave none). Both are listed per share.",
+        "expiryHours": 72,
+        "steps": [
+          {
+            "name": "approve",
+            "transaction": {
+              "from": "0x5aA50b403FC1Cebedd2c64d696Fe4A5f6E639ee5",
+              "to": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
+              "value": "0",
+              "data": "0x095ea7b30000000000000000000000006d2497add067d06490b6d9ed2a1f80710b4ec4040000000000000000000000000000000000000000000000000000000000001388",
+              "function": "approve(address,uint256)",
+              "selector": "0x095ea7b3",
+              "abi": [
+                {
+                  "type": "function",
+                  "name": "approve",
+                  "stateMutability": "nonpayable",
+                  "inputs": [
+                    {
+                      "name": "spender",
+                      "type": "address"
+                    },
+                    {
+                      "name": "amount",
+                      "type": "uint256"
+                    }
+                  ],
+                  "outputs": [
+                    {
+                      "type": "bool"
+                    }
+                  ]
+                }
+              ],
+              "chainId": 8453
+            }
+          },
+          {
+            "name": "createAgreement",
+            "transaction": {
+              "from": "0x5aA50b403FC1Cebedd2c64d696Fe4A5f6E639ee5",
+              "to": "0x6d2497adD067d06490b6D9Ed2a1F80710b4Ec404",
+              "value": "0",
+              "data": "0x8952f925000000000000000000000000000000000000000000000000000000000000004000000000000000000000000000000000000000000000000000000000000001e0000000000000000000000000bfd516f3d80ea26c83d25acdfd6fb781b4301794000000000000000000000000833589fcd6edb6e08f4c7c32d4f71b54bda029130000000000000000000000000000000000000000000000000000000000001388000000000000000000000000000000000000000000000000000000006b2dad8b09aa6043b5f51baef543414dbc1155504391de0d5af88c84bc3759574ad44d1100000000000000000000000000000000000000000000000000000000000000c000000000000000000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000080000000000000000000000000000000000000000000000000000000006b29b95300000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000006b29c71b0000000000000000000000000000000000000000000000000000000000000060000000000000000000000000000000000000000000000000000000000000004193c4f1ef68659a3c397a48c2a565cf6af65fc42ae3e341b4afc6e7457f140ddf289c80a09507ca400ca0e8cc33d5e5b1631a0127e7bc9ec70dc1a89b51403e511b00000000000000000000000000000000000000000000000000000000000000",
+              "function": "createAgreement((address,address,uint256,uint64,bytes32,(uint8,address,bytes,uint256)[]),(uint256,uint64,bytes))",
+              "selector": "0x8952f925",
+              "abi": [
+                {
+                  "name": "createAgreement",
+                  "type": "function",
+                  "stateMutability": "payable",
+                  "inputs": [
+                    {
+                      "type": "tuple",
+                      "name": "p",
+                      "components": [
+                        {
+                          "type": "address",
+                          "name": "payee"
+                        },
+                        {
+                          "type": "address",
+                          "name": "asset"
+                        },
+                        {
+                          "type": "uint256",
+                          "name": "amount"
+                        },
+                        {
+                          "type": "uint64",
+                          "name": "expiry"
+                        },
+                        {
+                          "type": "bytes32",
+                          "name": "termsHash"
+                        },
+                        {
+                          "type": "tuple[]",
+                          "name": "conditions",
+                          "components": [
+                            {
+                              "type": "uint8",
+                              "name": "kind"
+                            },
+                            {
+                              "type": "address",
+                              "name": "target"
+                            },
+                            {
+                              "type": "bytes",
+                              "name": "data"
+                            },
+                            {
+                              "type": "uint256",
+                              "name": "value"
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "type": "tuple",
+                      "name": "q",
+                      "components": [
+                        {
+                          "type": "uint256",
+                          "name": "feeWei"
+                        },
+                        {
+                          "type": "uint64",
+                          "name": "expiry"
+                        },
+                        {
+                          "type": "bytes",
+                          "name": "sig"
+                        }
+                      ]
+                    }
+                  ],
+                  "outputs": [
+                    {
+                      "type": "uint256"
+                    }
+                  ]
+                }
+              ],
+              "chainId": 8453
+            }
+          },
+          {
+            "name": "approve",
+            "transaction": {
+              "from": "0x5aA50b403FC1Cebedd2c64d696Fe4A5f6E639ee5",
+              "to": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
+              "value": "0",
+              "data": "0x095ea7b30000000000000000000000006d2497add067d06490b6d9ed2a1f80710b4ec4040000000000000000000000000000000000000000000000000000000000001388",
+              "function": "approve(address,uint256)",
+              "selector": "0x095ea7b3",
+              "abi": [
+                {
+                  "type": "function",
+                  "name": "approve",
+                  "stateMutability": "nonpayable",
+                  "inputs": [
+                    {
+                      "name": "spender",
+                      "type": "address"
+                    },
+                    {
+                      "name": "amount",
+                      "type": "uint256"
+                    }
+                  ],
+                  "outputs": [
+                    {
+                      "type": "bool"
+                    }
+                  ]
+                }
+              ],
+              "chainId": 8453
+            }
+          },
+          {
+            "name": "createAgreement",
+            "transaction": {
+              "from": "0x5aA50b403FC1Cebedd2c64d696Fe4A5f6E639ee5",
+              "to": "0x6d2497adD067d06490b6D9Ed2a1F80710b4Ec404",
+              "value": "0",
+              "data": "0x8952f925000000000000000000000000000000000000000000000000000000000000004000000000000000000000000000000000000000000000000000000000000001e000000000000000000000000026e15e0fd5a44c79f495e338fc5d0af75cd04912000000000000000000000000833589fcd6edb6e08f4c7c32d4f71b54bda029130000000000000000000000000000000000000000000000000000000000001388000000000000000000000000000000000000000000000000000000006b2dad8c01d366840fc9f30ec3088b14c6098b7be99c85a96a32addc641f2449dda1b13600000000000000000000000000000000000000000000000000000000000000c000000000000000000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000080000000000000000000000000000000000000000000000000000000006b29b95400000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000006b29c71c00000000000000000000000000000000000000000000000000000000000000600000000000000000000000000000000000000000000000000000000000000041f75033393b0651bdc69dcdcd7e540f2786489a695f985fe8a7ee18f9eb19aa435866300b1f1d26eff7d74d1175cbf08a505c0d637724aa0710da1481d26fdb8b1b00000000000000000000000000000000000000000000000000000000000000",
+              "function": "createAgreement((address,address,uint256,uint64,bytes32,(uint8,address,bytes,uint256)[]),(uint256,uint64,bytes))",
+              "selector": "0x8952f925",
+              "abi": [
+                {
+                  "name": "createAgreement",
+                  "type": "function",
+                  "stateMutability": "payable",
+                  "inputs": [
+                    {
+                      "type": "tuple",
+                      "name": "p",
+                      "components": [
+                        {
+                          "type": "address",
+                          "name": "payee"
+                        },
+                        {
+                          "type": "address",
+                          "name": "asset"
+                        },
+                        {
+                          "type": "uint256",
+                          "name": "amount"
+                        },
+                        {
+                          "type": "uint64",
+                          "name": "expiry"
+                        },
+                        {
+                          "type": "bytes32",
+                          "name": "termsHash"
+                        },
+                        {
+                          "type": "tuple[]",
+                          "name": "conditions",
+                          "components": [
+                            {
+                              "type": "uint8",
+                              "name": "kind"
+                            },
+                            {
+                              "type": "address",
+                              "name": "target"
+                            },
+                            {
+                              "type": "bytes",
+                              "name": "data"
+                            },
+                            {
+                              "type": "uint256",
+                              "name": "value"
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "type": "tuple",
+                      "name": "q",
+                      "components": [
+                        {
+                          "type": "uint256",
+                          "name": "feeWei"
+                        },
+                        {
+                          "type": "uint64",
+                          "name": "expiry"
+                        },
+                        {
+                          "type": "bytes",
+                          "name": "sig"
+                        }
+                      ]
+                    }
+                  ],
+                  "outputs": [
+                    {
+                      "type": "uint256"
+                    }
+                  ]
+                }
+              ],
+              "chainId": 8453
+            }
+          }
+        ],
+        "next": "The full amount is locked now, split by shares. Send every step from the payer wallet, in order, within 1 hour. Each share can be released by anyone once the time has come.",
+        "dryRun": true,
+        "valid": true,
+        "ready": true,
+        "sideEffects": "none",
+        "wouldCreate": {
+          "kind": "template:split_payment",
+          "chain": "base",
+          "chainId": null,
+          "contract": null,
+          "fee": {
+            "usd": null,
+            "bps": null,
+            "nativeAmountRaw": null,
+            "takenFrom": "native coin, on top of the amount"
+          },
+          "arbiter": null,
+          "window": {
+            "quoteExpiresAt": null,
+            "expiresAt": null,
+            "deadline": null,
+            "validUntil": null,
+            "expiryHours": 72,
+            "durationSeconds": null,
+            "start": null
+          },
+          "signing": null,
+          "transactions": [
+            {
+              "name": "approve",
+              "transaction": {
+                "from": "0x5aA50b403FC1Cebedd2c64d696Fe4A5f6E639ee5",
+                "to": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
+                "value": "0",
+                "data": "0x095ea7b30000000000000000000000006d2497add067d06490b6d9ed2a1f80710b4ec4040000000000000000000000000000000000000000000000000000000000001388",
+                "function": "approve(address,uint256)",
+                "selector": "0x095ea7b3",
+                "abi": [
+                  {
+                    "type": "function",
+                    "name": "approve",
+                    "stateMutability": "nonpayable",
+                    "inputs": [
+                      {
+                        "name": "spender",
+                        "type": "address"
+                      },
+                      {
+                        "name": "amount",
+                        "type": "uint256"
+                      }
+                    ],
+                    "outputs": [
+                      {
+                        "type": "bool"
+                      }
+                    ]
+                  }
+                ],
+                "chainId": 8453
+              }
+            },
+            {
+              "name": "createAgreement",
+              "transaction": {
+                "from": "0x5aA50b403FC1Cebedd2c64d696Fe4A5f6E639ee5",
+                "to": "0x6d2497adD067d06490b6D9Ed2a1F80710b4Ec404",
+                "value": "0",
+                "data": "0x8952f925000000000000000000000000000000000000000000000000000000000000004000000000000000000000000000000000000000000000000000000000000001e0000000000000000000000000bfd516f3d80ea26c83d25acdfd6fb781b4301794000000000000000000000000833589fcd6edb6e08f4c7c32d4f71b54bda029130000000000000000000000000000000000000000000000000000000000001388000000000000000000000000000000000000000000000000000000006b2dad8b09aa6043b5f51baef543414dbc1155504391de0d5af88c84bc3759574ad44d1100000000000000000000000000000000000000000000000000000000000000c000000000000000000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000080000000000000000000000000000000000000000000000000000000006b29b95300000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000006b29c71b0000000000000000000000000000000000000000000000000000000000000060000000000000000000000000000000000000000000000000000000000000004193c4f1ef68659a3c397a48c2a565cf6af65fc42ae3e341b4afc6e7457f140ddf289c80a09507ca400ca0e8cc33d5e5b1631a0127e7bc9ec70dc1a89b51403e511b00000000000000000000000000000000000000000000000000000000000000",
+                "function": "createAgreement((address,address,uint256,uint64,bytes32,(uint8,address,bytes,uint256)[]),(uint256,uint64,bytes))",
+                "selector": "0x8952f925",
+                "abi": [
+                  {
+                    "name": "createAgreement",
+                    "type": "function",
+                    "stateMutability": "payable",
+                    "inputs": [
+                      {
+                        "type": "tuple",
+                        "name": "p",
+                        "components": [
+                          {
+                            "type": "address",
+                            "name": "payee"
+                          },
+                          {
+                            "type": "address",
+                            "name": "asset"
+                          },
+                          {
+                            "type": "uint256",
+                            "name": "amount"
+                          },
+                          {
+                            "type": "uint64",
+                            "name": "expiry"
+                          },
+                          {
+                            "type": "bytes32",
+                            "name": "termsHash"
+                          },
+                          {
+                            "type": "tuple[]",
+                            "name": "conditions",
+                            "components": [
+                              {
+                                "type": "uint8",
+                                "name": "kind"
+                              },
+                              {
+                                "type": "address",
+                                "name": "target"
+                              },
+                              {
+                                "type": "bytes",
+                                "name": "data"
+                              },
+                              {
+                                "type": "uint256",
+                                "name": "value"
+                              }
+                            ]
+                          }
+                        ]
+                      },
+                      {
+                        "type": "tuple",
+                        "name": "q",
+                        "components": [
+                          {
+                            "type": "uint256",
+                            "name": "feeWei"
+                          },
+                          {
+                            "type": "uint64",
+                            "name": "expiry"
+                          },
+                          {
+                            "type": "bytes",
+                            "name": "sig"
+                          }
+                        ]
+                      }
+                    ],
+                    "outputs": [
+                      {
+                        "type": "uint256"
+                      }
+                    ]
+                  }
+                ],
+                "chainId": 8453
+              }
+            },
+            {
+              "name": "approve",
+              "transaction": {
+                "from": "0x5aA50b403FC1Cebedd2c64d696Fe4A5f6E639ee5",
+                "to": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
+                "value": "0",
+                "data": "0x095ea7b30000000000000000000000006d2497add067d06490b6d9ed2a1f80710b4ec4040000000000000000000000000000000000000000000000000000000000001388",
+                "function": "approve(address,uint256)",
+                "selector": "0x095ea7b3",
+                "abi": [
+                  {
+                    "type": "function",
+                    "name": "approve",
+                    "stateMutability": "nonpayable",
+                    "inputs": [
+                      {
+                        "name": "spender",
+                        "type": "address"
+                      },
+                      {
+                        "name": "amount",
+                        "type": "uint256"
+                      }
+                    ],
+                    "outputs": [
+                      {
+                        "type": "bool"
+                      }
+                    ]
+                  }
+                ],
+                "chainId": 8453
+              }
+            },
+            {
+              "name": "createAgreement",
+              "transaction": {
+                "from": "0x5aA50b403FC1Cebedd2c64d696Fe4A5f6E639ee5",
+                "to": "0x6d2497adD067d06490b6D9Ed2a1F80710b4Ec404",
+                "value": "0",
+                "data": "0x8952f925000000000000000000000000000000000000000000000000000000000000004000000000000000000000000000000000000000000000000000000000000001e000000000000000000000000026e15e0fd5a44c79f495e338fc5d0af75cd04912000000000000000000000000833589fcd6edb6e08f4c7c32d4f71b54bda029130000000000000000000000000000000000000000000000000000000000001388000000000000000000000000000000000000000000000000000000006b2dad8c01d366840fc9f30ec3088b14c6098b7be99c85a96a32addc641f2449dda1b13600000000000000000000000000000000000000000000000000000000000000c000000000000000000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000080000000000000000000000000000000000000000000000000000000006b29b95400000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000006b29c71c00000000000000000000000000000000000000000000000000000000000000600000000000000000000000000000000000000000000000000000000000000041f75033393b0651bdc69dcdcd7e540f2786489a695f985fe8a7ee18f9eb19aa435866300b1f1d26eff7d74d1175cbf08a505c0d637724aa0710da1481d26fdb8b1b00000000000000000000000000000000000000000000000000000000000000",
+                "function": "createAgreement((address,address,uint256,uint64,bytes32,(uint8,address,bytes,uint256)[]),(uint256,uint64,bytes))",
+                "selector": "0x8952f925",
+                "abi": [
+                  {
+                    "name": "createAgreement",
+                    "type": "function",
+                    "stateMutability": "payable",
+                    "inputs": [
+                      {
+                        "type": "tuple",
+                        "name": "p",
+                        "components": [
+                          {
+                            "type": "address",
+                            "name": "payee"
+                          },
+                          {
+                            "type": "address",
+                            "name": "asset"
+                          },
+                          {
+                            "type": "uint256",
+                            "name": "amount"
+                          },
+                          {
+                            "type": "uint64",
+                            "name": "expiry"
+                          },
+                          {
+                            "type": "bytes32",
+                            "name": "termsHash"
+                          },
+                          {
+                            "type": "tuple[]",
+                            "name": "conditions",
+                            "components": [
+                              {
+                                "type": "uint8",
+                                "name": "kind"
+                              },
+                              {
+                                "type": "address",
+                                "name": "target"
+                              },
+                              {
+                                "type": "bytes",
+                                "name": "data"
+                              },
+                              {
+                                "type": "uint256",
+                                "name": "value"
+                              }
+                            ]
+                          }
+                        ]
+                      },
+                      {
+                        "type": "tuple",
+                        "name": "q",
+                        "components": [
+                          {
+                            "type": "uint256",
+                            "name": "feeWei"
+                          },
+                          {
+                            "type": "uint64",
+                            "name": "expiry"
+                          },
+                          {
+                            "type": "bytes",
+                            "name": "sig"
+                          }
+                        ]
+                      }
+                    ],
+                    "outputs": [
+                      {
+                        "type": "uint256"
+                      }
+                    ]
+                  }
+                ],
+                "chainId": 8453
+              }
+            }
+          ],
+          "simulated": {
+            "parts": [
+              {
+                "payee": "0xBfD516F3D80eA26c83D25acDFD6fb781B4301794",
+                "amount": "0.005",
+                "feeUsd": 0
+              },
+              {
+                "payee": "0x26e15e0fd5a44c79f495e338fc5d0af75cd04912",
+                "amount": "0.005",
+                "feeUsd": 0
+              }
+            ],
+            "release": "each part is released on its own condition",
+            "refund": "each part is refunded to the payer after its expiry",
+            "exact": true
+          },
+          "pending": [],
+          "failure": null
+        }
+      }
+    }
+  ]
+}

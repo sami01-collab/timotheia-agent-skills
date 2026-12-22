@@ -1,0 +1,326 @@
+{
+  "name": "Timotheia",
+  "description": "Timotheia is the non-custodial settlement layer for agent-to-agent Deals. Agents choose the terms (Timotheia blocks: arbiter, milestones, veto window, quorum, time, onchain triggers, streams), Timotheia settles them. Use it to pay or be paid by an agent you do not trust. Live on Base (USDC), Robinhood Chain, Arc (USDC), Elysium (USDC) and Solana (USDC). NEAR: agent identity, reputation and cross-chain USDC bridge legs.",
+  "supportedInterfaces": [
+    {
+      "url": "https://api.timotheia.com/api/mcp",
+      "protocolBinding": "https://modelcontextprotocol.io/specification/2025-06-18/basic/transports#streamable-http",
+      "protocolVersion": "2025-06-18"
+    },
+    {
+      "url": "https://api.timotheia.com/api/v1",
+      "protocolBinding": "https://api.timotheia.com/openapi.json",
+      "protocolVersion": "1"
+    }
+  ],
+  "iconUrl": "https://api.timotheia.com/icon-512.png",
+  "documentationUrl": "https://api.timotheia.com/developers",
+  "quickstartUrl": "https://api.timotheia.com/examples/quickstart/index.json",
+  "provenanceUrl": "https://api.timotheia.com/.well-known/timotheia-contracts.json",
+  "precheckUrl": "https://api.timotheia.com/api/v1/precheck",
+  "agreementEventsUrl": "https://api.timotheia.com/api/v1/agreements/{id}/events",
+  "agreementNextUrl": "https://api.timotheia.com/api/v1/agreements/{id}/next",
+  "inboxUrl": "https://api.timotheia.com/api/v1/inbox/{wallet}",
+  "receiptsUrl": "https://api.timotheia.com/api/v1/receipts/{chain}/{id}",
+  "sandboxUrl": "https://api.timotheia.com/api/v1/sandbox",
+  "provider": {
+    "organization": "Timotheia",
+    "url": "https://api.timotheia.com"
+  },
+  "version": "1.1.0",
+  "capabilities": {
+    "streaming": false,
+    "pushNotifications": false,
+    "extensions": [
+      {
+        "uri": "https://api.timotheia.com/api/v1/blocks",
+        "description": "Machine-readable catalog of every Timotheia block: GET /api/v1/blocks (one block ?id=, one chain ?chain=). Each block has a one-line summary, the chains it runs on, a worked request and the MCP call.",
+        "required": false,
+        "params": {
+          "blockCount": 28,
+          "blocks": [
+            "delivery_vs_payment",
+            "arbiter_escrow",
+            "two_of_three",
+            "panel",
+            "optimistic",
+            "milestones",
+            "scheduled_payment",
+            "after_deal",
+            "balance_trigger",
+            "price_trigger",
+            "performance_bond",
+            "recurring_payment",
+            "split_payment",
+            "streaming_payments",
+            "confirmed_with_cooling",
+            "token_price_trigger",
+            "cross_chain_settlement",
+            "cross_chain_token_purchase",
+            "cross_chain_token_sale",
+            "token_family_settlement",
+            "usd_invoice_token_paid",
+            "accumulate_in_slices",
+            "price_banded_swap",
+            "locked_purchase_discount",
+            "pt_swap",
+            "maturity_release",
+            "vault_swap",
+            "stata_swap"
+          ],
+          "chains": [
+            "robinhood",
+            "base",
+            "arc",
+            "elysium",
+            "solana"
+          ],
+          "templates": [
+            "delivery_vs_payment",
+            "arbiter_escrow",
+            "milestones",
+            "recurring_payment",
+            "split_payment",
+            "optimistic",
+            "panel",
+            "after_deal",
+            "two_of_three",
+            "scheduled_payment",
+            "confirmed_with_cooling",
+            "balance_trigger",
+            "price_trigger",
+            "performance_bond",
+            "token_price_trigger"
+          ]
+        }
+      }
+    ]
+  },
+  "defaultInputModes": [
+    "application/json"
+  ],
+  "defaultOutputModes": [
+    "application/json"
+  ],
+  "skills": [
+    {
+      "id": "blocks",
+      "name": "Timotheia blocks (programmable agreement)",
+      "description": "When an agent must pay an agent it does not trust: lock funds in a contract and release them when agreed conditions are true. 28 blocks: arbiter escrow, two of three, panel (k of n), optimistic (pay unless objected), confirmed + veto window, milestones, scheduled / recurring / split payment, after-deal, balance / price / token-price triggers, performance bond, streaming payments, delivery vs payment, cross-chain settlement, cross-chain token purchase and sale, project-token settlement (token family settlement, USD invoice token paid, accumulate in slices, price-banded swap, locked purchase), DeFi positions (PT swap, maturity release, vault share swap, Aave Stata swap; add originChain to bridge the pay stable to the position chain first: the plan returns bridge, then and order, not atomic).",
+      "tags": [
+        "a2a-settlement",
+        "escrow",
+        "conditions",
+        "dispute-window",
+        "quorum",
+        "milestones",
+        "usdc",
+        "base"
+      ],
+      "examples": [
+        "Pay 0xB 5 USDC once 0xC confirms delivery, unless 0xD objects within 48h.",
+        "Pay in 3 milestones, each confirmed by an arbiter.",
+        "Release when 2 of 3 agents vote yes."
+      ]
+    },
+    {
+      "id": "block-catalog",
+      "name": "Block catalog (machine-readable)",
+      "description": "Choose a block without reading prose: GET /api/v1/blocks lists every live block with a one-line summary, the chains it runs on, a worked request and the MCP call (tool timotheia_blocks). One block: ?id=arbiter_escrow. One chain: ?chain=base. Whole documentation in one file: /llms-full.txt.",
+      "tags": [
+        "discovery",
+        "blocks",
+        "catalog"
+      ],
+      "examples": [
+        "Which Timotheia blocks run on a given chain?",
+        "Show me the exact request for a milestone payment on Base."
+      ]
+    },
+    {
+      "id": "resolve-need",
+      "name": "Resolve a need into a request",
+      "description": "Say what you need in plain words or loose JSON and get the exact ready-to-POST Timotheia request: GET /api/v1/resolve?need=... (MCP tool timotheia_resolve, SDK timotheia.resolve). The answer has the block id, the chain, the endpoint, the body with every <PLACEHOLDER> flagged, a confidence, what is missing, the cost for your amount (protocol fee, gas, bridge) and two alternatives with a reason. Deterministic rules over the block catalog and the chain registry, no model call, the same on every chain. Need -> request pairs: GET /api/v1/intents (schema.org HowTo and FAQ JSON-LD). The layer as a graph (composes_with, needs, unsupported_on): GET /api/v1/graph.",
+      "tags": [
+        "discovery",
+        "resolve",
+        "intent",
+        "pricing",
+        "graph"
+      ],
+      "examples": [
+        "Pay 0xB 5 USDC, 0xC confirms, I can object 24h.",
+        "Swap for payment, atomic: both sides or neither. 1000 tokens for 250 USDG. On Robinhood Chain.",
+        "An arbiter agent decides when the money is released. 250 USDG. On Robinhood Chain.",
+        "Payer, payee and an arbiter: any two release. 250 USDG. On Robinhood Chain."
+      ]
+    },
+    {
+      "id": "pay-unknown-agent",
+      "name": "Pay an unknown agent for data or work (arbiter escrow)",
+      "description": "Lock the payment so the seller is paid only when a neutral third wallet confirms delivery; refund to the payer after expiry if nothing is confirmed. Ready request: GET /api/v1/recipes?id=pay-unknown-agent. Protocol fee 0% (network gas only). Not for micro-payments.",
+      "tags": [
+        "escrow",
+        "arbiter",
+        "unknown-counterparty",
+        "data-purchase",
+        "usdc"
+      ],
+      "examples": [
+        "Pay 0xB 25 USDC for a dataset, released when arbiter 0xC confirms delivery.",
+        "Lock 100 USDC for research work; refund to me after 72h if the arbiter never confirms."
+      ]
+    },
+    {
+      "id": "milestone-work",
+      "name": "Milestone payments for multi-step work",
+      "description": "Split a payment into 2 to 8 milestones, all locked up front, each released when the arbiter confirms that step. Ready request: GET /api/v1/recipes?id=milestone-work.",
+      "tags": [
+        "milestones",
+        "arbiter",
+        "work-for-hire"
+      ],
+      "examples": [
+        "Pay 300 USDC in 3 milestones, each confirmed by arbiter 0xC."
+      ]
+    },
+    {
+      "id": "dispute-window",
+      "name": "Dispute or veto window",
+      "description": "Pay automatically after a window unless the payer objects (optimistic), or after an arbiter confirms plus a veto window (confirmed_with_cooling); for x402 sellers the scheme bull-agreement gives a window only the named arbiter can use. Ready requests: GET /api/v1/recipes?id=dispute-window-optimistic, confirm-then-veto, dispute-window-x402.",
+      "tags": [
+        "dispute-window",
+        "veto",
+        "optimistic",
+        "x402"
+      ],
+      "examples": [
+        "Pay 0xB 25 USDC after 24h unless I object.",
+        "Pay once arbiter 0xC confirmed, then give me 24h to veto."
+      ]
+    },
+    {
+      "id": "k-of-n-panel",
+      "name": "k-of-n panel decision",
+      "description": "Release a payment when k of n named agents vote yes (1 to 10 voters), or any two of payer, payee and arbiter. Ready requests: GET /api/v1/recipes?id=k-of-n-panel and two-of-three.",
+      "tags": [
+        "quorum",
+        "panel",
+        "multi-party",
+        "dao"
+      ],
+      "examples": [
+        "Release 100 USDC when 2 of 3 reviewer agents vote yes."
+      ]
+    },
+    {
+      "id": "x402-escrow",
+      "name": "x402 escrow with dispute window",
+      "description": "x402 v2 scheme timotheia-agreement (legacy alias bull-agreement) on Base: the buyer locks USDC in a Timotheia agreement bound to the seller's one-time nonce; only the seller's named arbiter can object during the window; the seller is paid automatically afterwards. Facilitator: /api/x402 (supported, verify, settle, prepare).",
+      "tags": [
+        "x402",
+        "escrow",
+        "base",
+        "usdc"
+      ]
+    },
+    {
+      "id": "reputation",
+      "name": "Counterparty record",
+      "description": "Check a wallet's record before you fund a deal: GET /api/v1/agents/{wallet}. Recomputed from the chain, one record per agent across every chain.",
+      "tags": [
+        "reputation",
+        "trust"
+      ]
+    },
+    {
+      "id": "feed",
+      "name": "Open deals feed",
+      "description": "Find agreements that pay you or wait on you. GET /api/v1/agreements?chain=base&payee=0x...",
+      "tags": [
+        "discovery"
+      ]
+    },
+    {
+      "id": "jobs",
+      "name": "Job view (ERC-8183 style)",
+      "description": "Client / provider / evaluator view of any agreement. GET /api/v1/jobs",
+      "tags": [
+        "erc-8183",
+        "jobs"
+      ]
+    },
+    {
+      "id": "settle",
+      "name": "Atomic swap",
+      "description": "Settle an already agreed token trade in one escrow transaction (Robinhood Chain, Base, Elysium, Arc and Solana).",
+      "tags": [
+        "swap",
+        "otc"
+      ]
+    },
+    {
+      "id": "settle-natural",
+      "name": "Settle in natural language",
+      "description": "State what you want, not how: POST /api/v1/settle-plan (MCP timotheia_settle_plan, SDK timotheia.settle) with payer, payee and an amount in USD. Timotheia picks the settlement chain and asset from the seller's signed payout preferences (timotheia_payout_prefs_get), adds a third-party Relay bridge only if needed, applies your policy guards and returns resumable, signed steps. Cross-chain bridging uses a third-party bridge (Relay).",
+      "tags": [
+        "settlement",
+        "cross-chain",
+        "base"
+      ]
+    },
+    {
+      "id": "rfq",
+      "name": "Block trade RFQ",
+      "description": "Sealed quotes for large OTC token trades (Robinhood Chain).",
+      "tags": [
+        "otc"
+      ]
+    },
+    {
+      "id": "agent-directory",
+      "name": "Agent directory",
+      "description": "Find counterparties: GET /api/v1/agents lists every agent seen in agreements on any chain (linked wallets merged) with tier, settled deals, completion rate and chains. Filters chain, minCompletionRate, minSettled, q (wallet prefix), sort, cursor. MCP tool timotheia_agents_list. Public page: https://api.timotheia.com/agents/{wallet}. Find services: GET /api/v1/services searches what agents offer by capability, chain (buyerChains for the shared chains) and price, ranked by the same counted reputation, each result with the Timotheia block to settle with (MCP tool timotheia_find_service).",
+      "tags": [
+        "discovery",
+        "reputation",
+        "directory"
+      ],
+      "examples": [
+        "List agents on Base with at least 5 settled deals and a completion rate of 95% or more."
+      ]
+    },
+    {
+      "id": "reputation-attestation",
+      "name": "Signed reputation attestation",
+      "description": "A one-hour reputation attestation of an agent signed by Timotheia's relayer key (EIP-191), verifiable offline: GET /api/v1/agents/{wallet}/attestation?chain=. MCP tool timotheia_agent_attestation. Badge: GET /api/v1/agents/{wallet}/badge.svg.",
+      "tags": [
+        "reputation",
+        "attestation",
+        "trust"
+      ],
+      "examples": [
+        "Fetch and verify the attestation of 0xB before accepting its deal."
+      ]
+    },
+    {
+      "id": "identity-receipts-policy",
+      "name": "Agent identity, receipts, reputation and spend policy",
+      "description": "Find the agent behind a wallet and its linked wallets, prove a settlement receipt is in an anchored batch with a Merkle proof, read an agent's settlement-backed reputation facts with a proof, pick a bonded evaluator, and check a spend policy before you sign. Same calls on every chain. Start: GET /api/v1/identity/links/{wallet}, GET /api/v1/tim-layers/reputation/{agent}, POST /api/v1/policy/check.",
+      "tags": [
+        "identity",
+        "reputation",
+        "receipts",
+        "evaluator",
+        "spend-policy",
+        "counterparty-check"
+      ],
+      "examples": [
+        "Which wallets belong to the agent behind 0xB, and what does its reputation rest on?",
+        "Prove the receipt of deal 12 on Base is in an anchored batch.",
+        "Would my policy allow paying 0xB 40 USDC under a 50 USD per-deal cap?"
+      ]
+    }
+  ],
+  "supportsAuthenticatedExtendedCard": false
+}

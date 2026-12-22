@@ -1,0 +1,242 @@
+[
+  {
+    "n": 1,
+    "ts": "2026-12-21T23:40:11Z",
+    "kind": "http",
+    "call": "GET https://api.timotheia.com/sdk/versions.json",
+    "ok": true,
+    "detail": "HTTP 200 25084B"
+  },
+  {
+    "n": 2,
+    "ts": "2026-12-21T23:40:11Z",
+    "kind": "evidence",
+    "call": "versions.json file extensions",
+    "ok": true,
+    "detail": "keys=['note', 'sdk', 'mcp', 'latest', 'solana', 'near'] extensions={'mjs': 104} latest={'sdk': '2026-12-17-781bf69e', 'mcp': '2026-12-14-fb486eea', 'solana': '2026-12-17-f91230a1', 'near': '2026-12-14-65c3f783'}"
+  },
+  {
+    "n": 3,
+    "ts": "2026-12-21T23:40:11Z",
+    "kind": "http",
+    "call": "GET https://api.timotheia.com/.well-known/bull-identity.json",
+    "ok": true,
+    "detail": "HTTP 200 1422B"
+  },
+  {
+    "n": 4,
+    "ts": "2026-12-21T23:40:11Z",
+    "kind": "evidence",
+    "call": "bull-identity packages/sdkModules",
+    "ok": true,
+    "detail": "packages=[{'registry': 'npm', 'id': 'timotheia-agent-tools'}, {'registry': 'mcp-registry', 'id': 'io.github.TMcodingarc/timotheia'}] sdkModules=['https://api.timotheia.com/sdk/timotheia.mjs', 'https://api.timotheia.com/sdk/timotheia-solana.mjs', 'https://api.timotheia.com/sdk/timotheia-near.mjs']"
+  },
+  {
+    "n": 5,
+    "ts": "2026-12-21T23:40:12Z",
+    "kind": "http",
+    "call": "GET https://pypi.org/pypi/timotheia/json",
+    "ok": false,
+    "detail": "HTTP 404 24B"
+  },
+  {
+    "n": 6,
+    "ts": "2026-12-21T23:40:12Z",
+    "kind": "evidence",
+    "call": "PyPI timotheia",
+    "ok": false,
+    "detail": "HTTP 404 body={\"message\": \"Not Found\"}"
+  },
+  {
+    "n": 7,
+    "ts": "2026-12-21T23:40:14Z",
+    "kind": "sdk-install",
+    "call": "/home/hatch/workspace/timotheia/.venv/bin/python -m pip install timotheia",
+    "ok": false,
+    "detail": "ERROR: Could not find a version that satisfies the requirement timotheia (from versions: none)\nERROR: No matching distribution found for timotheia"
+  },
+  {
+    "n": 8,
+    "ts": "2026-12-21T23:40:14Z",
+    "kind": "sdk-import",
+    "call": "python -c 'import timotheia; print(dir(timotheia))'",
+    "ok": false,
+    "detail": "Traceback (most recent call last):\n  File \"<string>\", line 1, in <module>\nModuleNotFoundError: No module named 'timotheia'"
+  },
+  {
+    "n": 9,
+    "ts": "2026-12-21T23:40:14Z",
+    "kind": "sdk-import",
+    "call": "python -c 'from timotheia import Timotheia'",
+    "ok": false,
+    "detail": "Traceback (most recent call last):\n  File \"<string>\", line 1, in <module>\nModuleNotFoundError: No module named 'timotheia'"
+  },
+  {
+    "n": 10,
+    "ts": "2026-12-21T23:40:15Z",
+    "kind": "sdk-import",
+    "call": "python -c 'from timotheia.tim_layers import verify_anchor_proof'",
+    "ok": false,
+    "detail": "Traceback (most recent call last):\n  File \"<string>\", line 1, in <module>\nModuleNotFoundError: No module named 'timotheia'"
+  },
+  {
+    "n": 11,
+    "ts": "2026-12-21T23:40:15Z",
+    "kind": "http",
+    "call": "GET https://api.timotheia.com/sdk/timotheia.py",
+    "ok": false,
+    "detail": "HTTP 404 35467B"
+  },
+  {
+    "n": 12,
+    "ts": "2026-12-21T23:40:15Z",
+    "kind": "http",
+    "call": "GET https://api.timotheia.com/examples/quickstart/index.json",
+    "ok": true,
+    "detail": "HTTP 200 2472B"
+  },
+  {
+    "n": 13,
+    "ts": "2026-12-21T23:40:15Z",
+    "kind": "evidence",
+    "call": "quickstart index python entry",
+    "ok": true,
+    "detail": [
+      {
+        "id": "rest-python",
+        "title": "Python (requests), plain REST",
+        "file": "rest.py",
+        "language": "python",
+        "needs": "python 3, requests, wallet addresses only"
+      }
+    ]
+  },
+  {
+    "n": 14,
+    "ts": "2026-12-21T23:40:15Z",
+    "kind": "http",
+    "call": "GET https://api.timotheia.com/examples/quickstart/rest.py",
+    "ok": true,
+    "detail": "HTTP 200 7228B"
+  },
+  {
+    "n": 15,
+    "ts": "2026-12-21T23:40:15Z",
+    "kind": "evidence",
+    "call": "rest.py docstring",
+    "ok": true,
+    "detail": "\"\"\"Timotheia quickstart 4 of 4: Python + requests, plain REST. Real flow, nothing sent, no key: discover blocks -> plan -> open a delivery-vs-payment. | The chain is a parameter: CHAIN=base | robinhood | arc | elysium | solana (live list: GET /api/v1 supportedChains). Same steps, same output on every chain. |  |     pip install requests |     CHAIN=base BU"
+  },
+  {
+    "n": 16,
+    "ts": "2026-12-21T23:40:15Z",
+    "kind": "http",
+    "call": "GET https://api.timotheia.com/sdk/timotheia.mjs",
+    "ok": true,
+    "detail": "HTTP 200 267753B"
+  },
+  {
+    "n": 17,
+    "ts": "2026-12-21T23:40:15Z",
+    "kind": "evidence",
+    "call": "timotheia.mjs contains 'async deal('",
+    "ok": true,
+    "detail": "price, priceIn: \"eth\"|\"usd\" }. expiryHours default 72. */   async deal(template, params) {     positiveOrUnset(params, [\"expiryHours\", \"windowHours\", \"everyHours\", \"stepHours\"]);     if (template === \"delivery_vs_payment\") return this.open(params); // every field of open() (selle"
+  },
+  {
+    "n": 18,
+    "ts": "2026-12-21T23:40:15Z",
+    "kind": "evidence",
+    "call": "timotheia.mjs contains 'deal(template'",
+    "ok": true,
+    "detail": " priceIn: \"eth\"|\"usd\" }. expiryHours default 72. */   async deal(template, params) {     positiveOrUnset(params, [\"expiryHours\", \"windowHours\", \"everyHours\", \"stepHours\"]);     if (template === \"delivery_vs_payment\") return this.open(params); // every field of open() (sellerSig, "
+  },
+  {
+    "n": 19,
+    "ts": "2026-12-21T23:40:15Z",
+    "kind": "evidence",
+    "call": "timotheia.mjs contains 'dryRun'",
+    "ok": true,
+    "detail": "te arbiter_escrow = an error BEFORE any bridging, also with dryRun. The ETH reserve on the settlement chain is max(minGasEth, protocol fee estimate x 1.1 + gas). //   //    const plan = await timotheia.settleCrossChain({ settlementChain: \"robinhood\", sellerAddress, amount: \"25\", "
+  },
+  {
+    "n": 20,
+    "ts": "2026-12-21T23:40:15Z",
+    "kind": "evidence",
+    "call": "timotheia.mjs contains 'class Timotheia'",
+    "ok": true,
+    "detail": "WAS broadcast), null when that could not be read. */ export class TimotheiaSendError extends Error {   constructor(message, extra = {}) { super(message); this.name = \"TimotheiaSendError\"; this.code = \"send_unconfirmed\"; this.retryable = false; this.fix = \"Do not send this step ag"
+  },
+  {
+    "n": 21,
+    "ts": "2026-12-21T23:40:15Z",
+    "kind": "http",
+    "call": "GET https://api.timotheia.com/api/v1/templates?chain=base",
+    "ok": true,
+    "detail": "HTTP 200 22555B"
+  },
+  {
+    "n": 22,
+    "ts": "2026-12-21T23:40:15Z",
+    "kind": "http",
+    "call": "recurring_payment template entry",
+    "ok": false,
+    "detail": "shape=<class 'list'> keys=['chain', 'unsupportedTemplates', 'templates', 'next', 'recipes']"
+  },
+  {
+    "n": 23,
+    "ts": "2026-12-21T23:40:16Z",
+    "kind": "deal-dryrun",
+    "call": "deal('recurring_payment', {'payer': '0xBfD516F3D80eA26c83D25acDFD6fb781B4301794', 'payee': '0x5aA50b403FC1Cebedd2c64d696Fe4A5f6E639ee5', 'amount': 1, 'payments': 2, 'everyHours': 1}) -> POST /api/v1/templates {'template': 'recurring_payment', 'chain': 'base', 'asset': 'usdc', 'dryRun': True, 'payer': '0xBfD516F3D80eA26c83D25acDFD6fb781B4301794', 'payee': '0x5aA50b403FC1Cebedd2c64d696Fe4A5f6E639ee5', 'amount': 1, 'payments': 2, 'everyHours': 1}",
+    "ok": true,
+    "detail": "HTTP 200 {\"template\": \"recurring_payment\", \"payments\": [{\"payment\": 1, \"payee\": \"0x5aA50b403FC1Cebedd2c64d696Fe4A5f6E639ee5\", \"amount\": \"1\", \"terms\": \"Payment 1 of 2\", \"termsHash\": \"0x8c298f82d4bd385dd6b46caf1c63cca7fa452b8eb561b4852c08defffc38b53b\", \"expiryHours\": 25, \"expiresAt\": 1797986416, \"feeUsd\": 0}, {\"payment\": 2, \"payee\": \"0x5aA50b403FC1Cebedd2c64d696Fe4A5f6E639ee5\", \"amount\": \"1\", \"terms\": \"Payment 2 of 2\", \"termsHash\": \"0x7d604f80ff1fb8519bfe78c195d499cbea321cc7a9be869c1b21c80d06e72505\", \"expiryHours\": 26, \"expiresAt\": 1797990016, \"feeUsd\": 0}], \"termsHashDerivation\": \"Each payment commits its own text, not the combined terms: termsHash = keccak256(UTF-8 of that payment's \\\"terms\\\"), and \\\"terms\\\" is \\\"<your terms> - Payment i of n\\\" (\\\"Payment i of n\\\" alone when you gave none). Both are listed per payment.\", \"steps\": [{\"name\": \"approve\", \"transaction\": {\"from\": \"0xBfD516F3D80eA26c83D"
+  },
+  {
+    "n": 24,
+    "ts": "2026-12-21T23:40:16Z",
+    "kind": "deal-dryrun",
+    "call": "deal('recurring_payment', {'payer': '0xBfD516F3D80eA26c83D25acDFD6fb781B4301794', 'payee': '0x5aA50b403FC1Cebedd2c64d696Fe4A5f6E639ee5', 'amount': '1', 'payments': 2, 'every_hours': 1}) -> POST /api/v1/templates {'template': 'recurring_payment', 'chain': 'base', 'asset': 'usdc', 'dryRun': True, 'payer': '0xBfD516F3D80eA26c83D25acDFD6fb781B4301794', 'payee': '0x5aA50b403FC1Cebedd2c64d696Fe4A5f6E639ee5', 'amount': '1', 'payments': 2, 'every_hours': 1}",
+    "ok": true,
+    "detail": "HTTP 200 {\"template\": \"recurring_payment\", \"payments\": [{\"payment\": 1, \"payee\": \"0x5aA50b403FC1Cebedd2c64d696Fe4A5f6E639ee5\", \"amount\": \"1\", \"terms\": \"Payment 1 of 2\", \"termsHash\": \"0x8c298f82d4bd385dd6b46caf1c63cca7fa452b8eb561b4852c08defffc38b53b\", \"expiryHours\": 192, \"expiresAt\": 1798587617, \"feeUsd\": 0}, {\"payment\": 2, \"payee\": \"0x5aA50b403FC1Cebedd2c64d696Fe4A5f6E639ee5\", \"amount\": \"1\", \"terms\": \"Payment 2 of 2\", \"termsHash\": \"0x7d604f80ff1fb8519bfe78c195d499cbea321cc7a9be869c1b21c80d06e72505\", \"expiryHours\": 360, \"expiresAt\": 1799192417, \"feeUsd\": 0}], \"termsHashDerivation\": \"Each payment commits its own text, not the combined terms: termsHash = keccak256(UTF-8 of that payment's \\\"terms\\\"), and \\\"terms\\\" is \\\"<your terms> - Payment i of n\\\" (\\\"Payment i of n\\\" alone when you gave none). Both are listed per payment.\", \"steps\": [{\"name\": \"approve\", \"transaction\": {\"from\": \"0xBfD516F3D80eA26c8"
+  },
+  {
+    "n": 25,
+    "ts": "2026-12-21T23:40:17Z",
+    "kind": "deal-dryrun",
+    "call": "deal('recurring_payment', {'payer': '0xBfD516F3D80eA26c83D25acDFD6fb781B4301794', 'payee': '0x5aA50b403FC1Cebedd2c64d696Fe4A5f6E639ee5', 'amount': '1', 'payments': 2, 'everyHours': 1, 'asset': 'usdg'}) -> POST /api/v1/templates {'template': 'recurring_payment', 'chain': 'base', 'asset': 'usdg', 'dryRun': True, 'payer': '0xBfD516F3D80eA26c83D25acDFD6fb781B4301794', 'payee': '0x5aA50b403FC1Cebedd2c64d696Fe4A5f6E639ee5', 'amount': '1', 'payments': 2, 'everyHours': 1}",
+    "ok": false,
+    "detail": "HTTP 400 {\"error\": {\"code\": \"bad_request\", \"message\": \"Base pays in USDC: use asset \\\"usdc\\\".\", \"fix\": {\"action\": \"fix_request\", \"next\": \"Correct the field the message names and send the request again. Valid chains: GET /api/v1 (supportedChains[].key); fields per block: GET /api/v1/templates?chain=<key>.\", \"endpoint\": {\"method\": \"GET\", \"path\": \"/api/v1\"}, \"retryable\": false}, \"retryable\": false, \"retryAfterMs\": null}, \"dryRun\": true, \"valid\": false, \"ready\": false, \"sideEffects\": \"none\", \"wouldFail\": {\"code\": \"bad_request\", \"message\": \"Base pays in USDC: use asset \\\"usdc\\\".\", \"retryable\": false, \"retryAfterMs\": null, \"fix\": {\"action\": \"fix_request\", \"next\": \"Correct the field the message names and send the request again. Valid chains: GET /api/v1 (supportedChains[].key); fields per block: GET /api/v1/templates?chain=<key>.\", \"endpoint\": {\"method\": \"GET\", \"path\": \"/api/v1\"}, \"retryable\": false}}}"
+  },
+  {
+    "n": 26,
+    "ts": "2026-12-21T23:40:17Z",
+    "kind": "deal-dryrun",
+    "call": "deal('recurring_payment', {'payer': '0xBfD516F3D80eA26c83D25acDFD6fb781B4301794', 'payee': '0x5aA50b403FC1Cebedd2c64d696Fe4A5f6E639ee5', 'amount': '1', 'payments': 2, 'everyHours': 0}) -> POST /api/v1/templates {'template': 'recurring_payment', 'chain': 'base', 'asset': 'usdc', 'dryRun': True, 'payer': '0xBfD516F3D80eA26c83D25acDFD6fb781B4301794', 'payee': '0x5aA50b403FC1Cebedd2c64d696Fe4A5f6E639ee5', 'amount': '1', 'payments': 2, 'everyHours': 0}",
+    "ok": false,
+    "detail": "HTTP 400 {\"error\": {\"code\": \"bad_request\", \"message\": \"everyHours must be a number above 0 (leave it out for the default).\", \"fix\": {\"action\": \"fix_request\", \"next\": \"Correct the field the message names and send the request again. Valid chains: GET /api/v1 (supportedChains[].key); fields per block: GET /api/v1/templates?chain=<key>.\", \"endpoint\": {\"method\": \"GET\", \"path\": \"/api/v1\"}, \"retryable\": false}, \"retryable\": false, \"retryAfterMs\": null}, \"dryRun\": true, \"valid\": false, \"ready\": false, \"sideEffects\": \"none\", \"wouldFail\": {\"code\": \"bad_request\", \"message\": \"everyHours must be a number above 0 (leave it out for the default).\", \"retryable\": false, \"retryAfterMs\": null, \"fix\": {\"action\": \"fix_request\", \"next\": \"Correct the field the message names and send the request again. Valid chains: GET /api/v1 (supportedChains[].key); fields per block: GET /api/v1/templates?chain=<key>.\", \"endpoint\": {\""
+  },
+  {
+    "n": 27,
+    "ts": "2026-12-21T23:40:17Z",
+    "kind": "deal-dryrun",
+    "call": "deal('recurring_payment', {'payer': '0xBfD516F3D80eA26c83D25acDFD6fb781B4301794', 'payee': '0x5aA50b403FC1Cebedd2c64d696Fe4A5f6E639ee5', 'amount': '1', 'payments': 1, 'everyHours': 1}) -> POST /api/v1/templates {'template': 'recurring_payment', 'chain': 'base', 'asset': 'usdc', 'dryRun': True, 'payer': '0xBfD516F3D80eA26c83D25acDFD6fb781B4301794', 'payee': '0x5aA50b403FC1Cebedd2c64d696Fe4A5f6E639ee5', 'amount': '1', 'payments': 1, 'everyHours': 1}",
+    "ok": false,
+    "detail": "HTTP 400 {\"error\": {\"code\": \"bad_request\", \"message\": \"payments must be a whole number from 2 to 12.\", \"fix\": {\"action\": \"fix_request\", \"next\": \"Correct the field the message names and send the request again. Valid chains: GET /api/v1 (supportedChains[].key); fields per block: GET /api/v1/templates?chain=<key>.\", \"endpoint\": {\"method\": \"GET\", \"path\": \"/api/v1\"}, \"retryable\": false}, \"retryable\": false, \"retryAfterMs\": null}, \"dryRun\": true, \"valid\": false, \"ready\": false, \"sideEffects\": \"none\", \"wouldFail\": {\"code\": \"bad_request\", \"message\": \"payments must be a whole number from 2 to 12.\", \"retryable\": false, \"retryAfterMs\": null, \"fix\": {\"action\": \"fix_request\", \"next\": \"Correct the field the message names and send the request again. Valid chains: GET /api/v1 (supportedChains[].key); fields per block: GET /api/v1/templates?chain=<key>.\", \"endpoint\": {\"method\": \"GET\", \"path\": \"/api/v1\"}, \"retryab"
+  },
+  {
+    "n": 28,
+    "ts": "2026-12-21T23:40:18Z",
+    "kind": "deal-dryrun",
+    "call": "deal('recurring_payment', {'payer': '0xBfD516F3D80eA26c83D25acDFD6fb781B4301794', 'payee': '0x5aA50b403FC1Cebedd2c64d696Fe4A5f6E639ee5', 'amount': '1', 'payments': 2, 'everyHours': 1, 'idempotencyKey': 'jan056-recurring-dryrun-1'}) -> POST /api/v1/templates {'template': 'recurring_payment', 'chain': 'base', 'asset': 'usdc', 'dryRun': True, 'payer': '0xBfD516F3D80eA26c83D25acDFD6fb781B4301794', 'payee': '0x5aA50b403FC1Cebedd2c64d696Fe4A5f6E639ee5', 'amount': '1', 'payments': 2, 'everyHours': 1, 'idempotencyKey': 'jan056-recurring-dryrun-1'}",
+    "ok": true,
+    "detail": "HTTP 200 {\"template\": \"recurring_payment\", \"payments\": [{\"payment\": 1, \"payee\": \"0x5aA50b403FC1Cebedd2c64d696Fe4A5f6E639ee5\", \"amount\": \"1\", \"terms\": \"Payment 1 of 2\", \"termsHash\": \"0x8c298f82d4bd385dd6b46caf1c63cca7fa452b8eb561b4852c08defffc38b53b\", \"expiryHours\": 25, \"expiresAt\": 1797986418, \"feeUsd\": 0}, {\"payment\": 2, \"payee\": \"0x5aA50b403FC1Cebedd2c64d696Fe4A5f6E639ee5\", \"amount\": \"1\", \"terms\": \"Payment 2 of 2\", \"termsHash\": \"0x7d604f80ff1fb8519bfe78c195d499cbea321cc7a9be869c1b21c80d06e72505\", \"expiryHours\": 26, \"expiresAt\": 1797990018, \"feeUsd\": 0}], \"termsHashDerivation\": \"Each payment commits its own text, not the combined terms: termsHash = keccak256(UTF-8 of that payment's \\\"terms\\\"), and \\\"terms\\\" is \\\"<your terms> - Payment i of n\\\" (\\\"Payment i of n\\\" alone when you gave none). Both are listed per payment.\", \"steps\": [{\"name\": \"approve\", \"transaction\": {\"from\": \"0xBfD516F3D80eA26c83D"
+  },
+  {
+    "n": 29,
+    "ts": "2026-12-21T23:40:18Z",
+    "kind": "result",
+    "call": "correct recurring_payment dry-run summary",
+    "ok": true,
+    "detail": "{\"dryRun\": true, \"valid\": true, \"ready\": true, \"sideEffects\": \"none\", \"pending\": null, \"failure\": null} wouldCreate={\"kind\": \"template:recurring_payment\", \"chain\": \"base\", \"chainId\": null, \"contract\": null, \"fee\": {\"usd\": null, \"bps\": null, \"nativeAmountRaw\": null, \"takenFrom\": \"native coin, on top of the amount\"}, \"arbiter\": null, \"window\": {\"quoteExpiresAt\": null, \"expiresAt\": null, \"deadline\": null, \"validUntil\": null, \"expiryHours\": null, \"durationSeconds\": null, \"start\": null}, \"signing\": null, \"transactions\": [{\"name\": \"approve\", \"transaction\": {\"from\": \"0xBfD516F3D80eA26c83D25acDFD6fb781B4301794\", \"to\": \"0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913\", \"value\": \"0\", \"data\": \"0x095ea7b30000000000000000000000006d2497add067d06490b6d9ed2a1f80710b4ec40400000000000000000000000000000000000000000000000000000000000f4240\", \"function\": \"approve(address,uint256)\", \"selector\": \"0x095ea7b3\", \"abi\": [{\"type\": \"function\", \"name\": \"approve\", \"stateMutability\": \"nonpayable\", \"inputs\": [{\"name\": \"spender\", \"type\": \"address\"}, {\"name\": \"amount\", \"type\": \"uint256\"}], \"outputs\": [{\"type\": \"bool\"}]}], \"chainId\": 8453}}, {\"name\": \"createAgreement\", \"transaction\": {\"from\": \"0xBfD516F3D80eA26c83D25acDFD6fb781B4301794\", \"to\": \"0x6d2497adD067d06490b6D9Ed2a1F80710b4Ec404\", \"value\": \"0\", \"data\": \"0x8952f925000000000000000000000000000000000000000000000000000000000000004000000000000000000000000000000000000000000000000000000000000001e00000000000000000000000005aa50b403fc1cebedd2c64d696fe4a5f6e639ee5000000000000000000000000833589fcd6edb6e08f4c7c32d4f71b54bda0291300000000000000000000000000000000000000000000000000000000000"
+  }
+]
