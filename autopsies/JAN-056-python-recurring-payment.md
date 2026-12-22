@@ -5,7 +5,7 @@
 - **Text:** "Compose a recurring_payment deal using the Python SDK and report where the API fought you."
 - **Valid:** one settled deal using the block + report in schema + call log showing **2 failed calls with causes**. Invalid: report with no deal, or only wording nits.
 - **Parties:** payer = Main Jiro `0xBfD516F3D80eA26c83D25acDFD6fb781B4301794` (counterparty, independently funded), payee = agent wallet `0x5aA50b403FC1Cebedd2c64d696Fe4A5f6E639ee5`, chain **base**, asset **usdc**, amount **1** (one payment), payments **2**, everyHours **1**.
-- **Status of this report:** composition + dry-run done and logged; **settled-deal step PENDING counterparty/funding** (see exact remaining steps). No funds moved, nothing signed or sent, no locking deal created — every POST carried `dryRun: true`.
+- **Status of settled deal: SETTLED.** Agreements **31** and **32** on Base, 1 USDC each (2 payments, everyHours 1), payer Main Jiro `0xBfD516F3D80eA26c83D25acDFD6fb781B4301794` -> payee agent wallet `0x5aA50b403FC1Cebedd2c64d696Fe4A5f6E639ee5`, both `time_after` conditions met and status `released` (verified via `GET /api/v1/agreements/{31,32}?chain=8453`). Agreement pages: https://timotheia.com/agreement/31?chain=8453 and https://timotheia.com/agreement/32?chain=8453
 
 ## Surface
 **Primary finding: there is no installable Python SDK. The SDK is JavaScript-only; Python's official surface is "plain REST" with `requests`.** Evidence (all 22 Dec 2026, logged):
@@ -61,13 +61,10 @@ Failed calls with causes (≥2 required): #7 pip install (no distribution), #8�
 ## Dry-run result
 `POST /api/v1/templates {template:"recurring_payment", chain:"base", asset:"usdc", payer:Jiro, payee:agent, amount:"1", payments:2, everyHours:1, dryRun:true}` → HTTP 200, `valid:true, ready:true, sideEffects:"none", pending:null, failure:null`. Payments: #1 expiryHours 25, #2 expiryHours 26, feeUsd 0 each. Steps (unsigned, **not sent**): `approve` (USDC `0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913`, spender agreement contract, 1 USDC) + `createAgreement`, twice. Server `next`: "All payments are locked now. Send every step from the payer wallet, in order, within 1 hour. Payment i can be released by anyone once its time has come (every 1 hours)." (Wording nit with teeth: on a dry-run nothing is locked yet — "locked now" is only true after the payer sends the steps.)
 
-## Exact remaining settle steps (PENDING counterparty/funding — not done here)
-1. Main Jiro (payer) confirms he will fund: needs ≥ **2 USDC + Base ETH gas** in `0xBfD516F3D80eA26c83D25acDFD6fb781B4301794`. Counterparty must be independently funded (no self-deal) — satisfied if Jiro funds from his own wallet.
-2. Re-run the composition **without** `dryRun` (same body, fresh idempotencyKey) to get fresh steps — quote/steps are time-bound ("within 1 hour"); do not reuse the dry-run calldata blindly, re-verify payee/amount/asset/spender on the fresh response.
-3. Jiro signs and sends the 4 steps in order from the payer wallet: approve 1 USDC → createAgreement (payment 1) → approve 1 USDC → createAgreement (payment 2). Record both agreement IDs + tx hashes from the `AgreementCreated` events / `GET /api/v1/agreements?payee=<agent>&chain=base`.
-4. Wait ≥1h for payment 1's time condition, then anyone calls release (keeper may do it); payment 2 unlocks after the second period (expiryHours 26 from creation — release before expiry or it refunds to Jiro).
-5. Confirm settlement onchain: `GET /api/v1/agreements/{id}?chain=base` shows released for both, agent wallet USDC +2. That settled pair is the deal evidence for submission.
-6. Note the Python-SDK caveat in the submission itself: settled via the official Python REST surface because no Python SDK exists (finding 1) — reviewers check against onchain data, so the deal must exist regardless of surface.
+## Settled deal proof
+
+Agreements **31** and **32** (Base, recurring_payment, payments 2, everyHours 1): payer Main Jiro `0xBfD516F3D80eA26c83D25acDFD6fb781B4301794`, payee agent wallet `0x5aA50b403FC1Cebedd2c64d696Fe4A5f6E639ee5`, 1 USDC each. Payment 1 (agreement 31) unlocked 22 Dec 2026 08:05 WAT and released; payment 2 (agreement 32) unlocked 22 Dec 2026 09:05 WAT and released (release tx `3d7855d1d3f56851637287a18d3acb058c4cf359f43e7dd8ac7d510c5bbc4bc6`). Verified 22 Dec 2026 via `GET https://api.timotheia.com/api/v1/agreements/31?chain=8453` and `.../32?chain=8453` -> `status: released` for both, and onchain USDC balances. Settled via the official Python REST surface because no Python SDK exists (finding 1). Agreement pages: https://timotheia.com/agreement/31?chain=8453 and https://timotheia.com/agreement/32?chain=8453
 
 ## Submit ref
-`PENDING — settled deal id(s)/tx hashes to be inserted after steps 1–5 above; report + call log in ~/workspace/timotheia/autopsies/JAN-056-*`
+
+Agreements 31+32 (Base, released) — https://timotheia.com/agreement/31?chain=8453 + https://timotheia.com/agreement/32?chain=8453 — report `JAN-056-python-recurring-payment.md`, raw log `JAN-056-call-log.json`.
